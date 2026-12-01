@@ -26,8 +26,8 @@ struct ObjectRef {
  *
  * Ids are unique per block across shapes, instances and nets. 0 means unassigned.
  * A shape with repetitions (array or copies) has no id. Block::highestId() is 0 (unknown)
- * or at least every id present. Checked on every full load and save, verbose and compact.
- * The layout visitor (visitLayoutFile) does not return ids.
+ * or at least every id present. Checked on every full load and save: verbose, compact and
+ * room-json. The layout visitor (visitLayoutFile) does not return ids.
  *****************************************************************************************/
 void validateObjectIds(const Block &block);
 
