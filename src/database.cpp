@@ -43,9 +43,22 @@ void Database::saveToFile(const std::string &path, ViewType fileView, SaveOption
             capnp::writeMessage(out, message);
         }
     };
+    saveTrackedFile(path, write);
+}
+
+void Database::saveTrackedFile(const std::string &path, const std::function<void(kj::OutputStream &)> &write)
+{
     const std::filesystem::path file = savedFile(path);
     const bool sameFile = m_origin && m_origin->file == file;
     m_origin = Origin{file, safeSave(path, write, sameFile ? std::optional(m_origin->revision) : std::nullopt)};
+}
+
+std::vector<std::uint8_t> Database::readTrackedFile(const std::string &path)
+{
+    FileRevision revision;
+    std::vector<std::uint8_t> bytes = readFile(path, revision);
+    m_origin = Origin{savedFile(path), revision};
+    return bytes;
 }
 
 Database Database::loadFromFile(const std::string &path)

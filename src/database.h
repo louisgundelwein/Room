@@ -57,6 +57,12 @@ public:
     void                                                saveToFile(const std::string &path, ViewType fileView, SaveOptions options = {});
     static Database                                     loadFromFile(const std::string &path);
 
+    /*! All bytes of `path`; like loadFromFile(), records that file's revision for the conflict check. */
+    std::vector<std::uint8_t>                           readTrackedFile(const std::string &path);
+    /*! Replace `path` through safeSave() with what `write` writes, with saveToFile()'s conflict check. */
+    void                                                saveTrackedFile(const std::string &path,
+                                                                        const std::function<void(kj::OutputStream &)> &write);
+
 private:
     void                                                recomputeFileSummary(ViewType fileView);
 

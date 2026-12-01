@@ -1,7 +1,6 @@
 #include "room_json_io.h"
 
 #include "room_paths.h"
-#include "safe_save.h"
 
 #include <kj/io.h>
 
@@ -992,20 +991,9 @@ void readBlock(const JsonValue &blockObj, Block &block)
     block.recomputeBBox();
 }
 
-std::string readFile(const std::string &path)
-{
-    std::ifstream in(path, std::ios::binary);
-    if (!in) {
-        throw std::runtime_error("Cannot open file: " + path);
-    }
-    std::ostringstream ss;
-    ss << in.rdbuf();
-    return ss.str();
-}
-
 } // namespace
 
-RoomJsonIo::Result RoomJsonIo::exportToFile(const Database &db,
+RoomJsonIo::Result RoomJsonIo::exportToFile(Database &db,
                                             const std::string &cellName,
                                             ViewType view,
                                             const std::string &jsonPath)
@@ -1056,7 +1044,7 @@ RoomJsonIo::Result RoomJsonIo::exportToFile(const Database &db,
 
     try {
         const std::string json = out.str();
-        safeSave(jsonPath, [&](kj::OutputStream &file) { file.write(json.data(), json.size()); });
+        db.saveTrackedFile(jsonPath, [&](kj::OutputStream &file) { file.write(json.data(), json.size()); });
     } catch (const std::exception &ex) {
         result.message = ex.what();
         return result;
@@ -1070,7 +1058,9 @@ RoomJsonIo::Result RoomJsonIo::importFromFile(const std::string &jsonPath, Datab
 {
     Result result;
     try {
-        const std::string text = readFile(jsonPath);
+        Database db;
+        const std::vector<std::uint8_t> bytes = db.readTrackedFile(jsonPath);
+        const std::string text(bytes.begin(), bytes.end());
         JsonParser parser(text);
         const JsonValue root = parser.parse();
         if (!root.isObject()) {
@@ -1099,7 +1089,6 @@ RoomJsonIo::Result RoomJsonIo::importFromFile(const std::string &jsonPath, Datab
             return result;
         }
 
-        Database db;
         db.setGenerator(root.get("generator") ? root.get("generator")->asString("room_json_io") : "room_json_io");
         db.setTechnology(root.get("technology") ? root.get("technology")->asString() : std::string());
         db.lib().setName(root.get("lib") ? root.get("lib")->asString("default") : "default");
