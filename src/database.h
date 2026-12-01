@@ -2,7 +2,9 @@
 
 #include "file_summary.h"
 #include "lib.h"
+#include "safe_save.h"
 
+#include <optional>
 #include <string>
 
 namespace room {
@@ -49,7 +51,11 @@ public:
     const FileSummary &                                 fileSummary() const { return m_fileSummary; }
     void                                                setFileSummary(FileSummary summary);
 
-    void                                                saveToFile(const std::string &path, ViewType fileView, SaveOptions options = {});
+    /*! Publish through safeSave(): the file is replaced only once the new bytes reopen as a
+     *  Database. Pass the revision from open-for-edit as `expected` to refuse a save over
+     *  changes made by someone else. Returns the revision of the written file. */
+    FileRevision                                        saveToFile(const std::string &path, ViewType fileView, SaveOptions options = {},
+                                                                   const std::optional<FileRevision> &expected = {});
     static Database                                     loadFromFile(const std::string &path);
 
 private:
