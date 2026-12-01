@@ -26,9 +26,45 @@ namespace room::xschem {
 std::vector<std::string> readRecords(const std::string &path, std::vector<std::string> &errors);
 std::vector<std::string> readRecordsFromText(const std::string &text, std::vector<std::string> &errors);
 
-void importRecords(const std::vector<std::string> &records, Cell &cell, CellContent &content,
+// One Xschem record split into its fields: coordinates in Xschem units, the symbol reference (C)
+// or text (T) and the attributes still escaped and without their braces.
+struct Record {
+    char kind = 0;
+    int layer = 0, rotation = 0, flip = 0;
+    std::vector<double> values;
+    std::string text, attributes;
+};
+// Throws on a record that is not complete.
+Record parseRecord(const std::string &record);
 
-                   std::vector<std::string> &warnings);
+// Remove the backslash escapes of an Xschem string (load_ascii_string).
+std::string decodeString(const std::string &value);
+
+// Attributes of an Xschem record (Record::attributes: escaped, no enclosing braces).
+std::vector<Property> parseAttributes(const std::string &encoded);
+
+class XschemSymbols;
+// The nets Xschem's netlister (netlist.c, top level, SPICE mode, lvs_ignore off) gives a
+// schematic's records; one name is one net. Pins are placed from each instance's symbol with its
+// rotation and flip. Throws, naming instance and symbol, when a symbol is not found or is a Tcl
+// expression or generator (only Xschem can evaluate those), and, naming both nets and a point, on
+// a short: two names meeting on one net.
+struct XschemNets {
+    struct Pin {
+        Point at; // DBU
+        std::string net;
+    };
+    std::vector<std::string> wires; // per N record: its net; empty when the netlister skips it (spice_ignore)
+    std::vector<Pin> pins;          // instance pins that touch a wire or another instance's pin
+};
+XschemNets schematicNets(const std::vector<std::string> &records, XschemSymbols &symbols, double dbuPerEditorUnit);
+
+// Converts Xschem records into `content`. Without `nets`, nets are wires joined at shared ends,
+// named by a wire's lab or N$n. With `nets` (from schematicNets on the same records), each net
+// holds its wires' ends and pins, and a wire's lab becomes its net's name (a made-up #netN only
+// where the wire had a lab).
+void importRecords(const std::vector<std::string> &records, Cell &cell, CellContent &content,
+                   std::vector<std::string> &warnings, const XschemNets *nets = nullptr);
 
 void exportRecords(std::ostream &out, const Cell &cell, const CellContent &content);
 
