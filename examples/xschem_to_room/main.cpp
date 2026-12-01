@@ -2,7 +2,9 @@
 #include "xschem_exporter.h"
 #include "xschem_importer.h"
 #include "xschem_format.h"
+#include "xschem_symbols.h"
 
+#include <cstdlib>
 #include <iostream>
 #include <string>
 
@@ -14,8 +16,11 @@ constexpr const char *kDefaultRoundtrip = "examples/xschem_to_room/output/schema
 
 void printUsage(const char *prog)
 {
-    std::cerr << "Usage: " << prog << " [input.sch|sym] [output.room] [roundtrip.out]\n"
+    std::cerr << "Usage: " << prog << " [--library-path folders] [input.sch|sym] [output.room] [roundtrip.out]\n"
               << "\n"
+              << "  --library-path  Xschem library folders (':' separated, ';' on Windows) to read instance\n"
+              << "                  symbols from; default XSCHEM_LIBRARY_PATH. With neither, nets come from\n"
+              << "                  wires only.\n"
               << "  input.sch|sym   Xschem schematic or symbol (default: " << kDefaultSch << ")\n"
               << "  output.room     ROOM file with opaque payload (default: " << kDefaultRoom << ")\n"
               << "  roundtrip.out   optional export path for verification\n";
@@ -37,12 +42,29 @@ int main(int argc, char *argv[])
         return 0;
     }
 
+    room::XschemImporter::Options options;
+    if (argc >= 2 && std::string(argv[1]) == "--library-path") {
+        if (argc < 3) {
+            std::cerr << "error: --library-path requires folders\n";
+            return 2;
+        }
+        options.libraryPath = room::xschem::XschemSymbols::splitLibraryPath(argv[2]);
+        argc -= 2;
+        argv += 2;
+    } else if (const char *environment = std::getenv("XSCHEM_LIBRARY_PATH")) {
+        options.libraryPath = room::xschem::XschemSymbols::splitLibraryPath(environment);
+    }
+    if (argc >= 2 && std::string(argv[1]).rfind("--", 0) == 0) {
+        std::cerr << "error: unknown option " << argv[1] << '\n';
+        return 2;
+    }
+
     const std::string inputPath = (argc >= 2) ? argv[1] : kDefaultSch;
     const std::string roomPath = (argc >= 3) ? argv[2] : kDefaultRoom;
     const bool roundtripRequested = argc >= 4;
     const std::string roundtripPath = roundtripRequested ? argv[3] : kDefaultRoundtrip;
 
-    room::XschemImporter importer;
+    room::XschemImporter importer(options);
     std::cout << "Importing Xschem file: " << inputPath << '\n';
     room::Database db = importer.importFile(inputPath);
     printMessages("warning", importer.warnings());
