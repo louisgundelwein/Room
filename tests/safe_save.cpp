@@ -309,6 +309,20 @@ void hardLinkRefused(const std::string &target)
     std::cout << "PASS hard-linked target refused; file unchanged\n";
 }
 
+#ifndef _WIN32
+// A colleague's save created the lock with their umask (0644): flock needs no write access, so
+// a user who may write the target must still be able to save it.
+void lockFileNotWritableByUs(const std::string &target)
+{
+    database("lock owner").saveToFile(target, room::ViewType::Layout);
+    chmod((target + ".lock").c_str(), 0444);
+    const bool ok = !refused([&] { database("other user").saveToFile(target, room::ViewType::Layout); }, "");
+    chmod((target + ".lock").c_str(), 0644);
+    require(ok, "save refused because the writer lock file is not writable by this user");
+    std::cout << "PASS save works with a lock file this user cannot write\n";
+}
+#endif
+
 } // namespace
 
 int main(int argc, char **argv)
@@ -333,6 +347,9 @@ int main(int argc, char **argv)
         readOnlyRefused(target);
         lockTimeout(target);
         hardLinkRefused(target);
+#ifndef _WIN32
+        lockFileNotWritableByUs(target);
+#endif
         return 0;
     } catch (const std::exception &e) {
         std::cerr << "FAIL " << e.what() << '\n';
