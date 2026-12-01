@@ -438,6 +438,26 @@ void jsonEncodedConflictRefused()
 
 } // namespace
 
+#ifdef _WIN32
+// Windows: replacing keeps no backup after success; a leftover backup (from a replace that
+// failed partway) blocks saving, names itself, and leaves both files untouched.
+void leftoverBackupRefused()
+{
+    const auto target = targetIn("backup");
+    save(target, "original");
+    save(target, "replaced");
+    require(folderOf(target) == savedOnly(target), "a successful replace left a backup");
+    const fs::path backup = fs::path(target).parent_path() / ".target.layout.room.room-backup";
+    std::ofstream(backup, std::ios::binary) << "old";
+    require(refused([&] { save(target, "blocked"); }, backup.filename().string()), "leftover backup did not block the save");
+    require(generatorOf(target) == "replaced" && fs::file_size(backup) == 3, "refused save changed a file");
+    fs::remove(backup);
+    save(target, "after");
+    require(generatorOf(target) == "after" && folderOf(target) == savedOnly(target), "save after removing the backup failed");
+    std::cout << "PASS leftover backup blocks saving and names itself; success leaves no backup\n";
+}
+#endif
+
 int main(int argc, char **argv)
 {
     try {
@@ -455,6 +475,9 @@ int main(int argc, char **argv)
         conflictAcrossSpellings();
 #endif
         jsonEncodedConflictRefused();
+#ifdef _WIN32
+        leftoverBackupRefused();
+#endif
 #ifndef _WIN32
         accessKept();
         concurrentEditorsSerialized();

@@ -1,0 +1,37 @@
+name: Review Windows safe_save
+
+on:
+  push:
+    branches: ['review/pr1-tests-r3']
+
+env:
+  CAPNP_SKIP_CHECK: 1
+
+jobs:
+  windows-safe-save:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          install: git
+          pacboy: >-
+            toolchain:p
+            cmake:p
+            make:p
+      - uses: actions/cache@v4
+        with:
+          path: |
+            third_party/capnproto
+            third_party/capnp-install
+          key: capnp-windows-${{ hashFiles('scripts/build_capnp_windows.bat', 'scripts/mkcapnp.cmd') }}
+          restore-keys: |
+            capnp-windows-
+      - run: cmake -S . -B build -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build -j"$(nproc)" --target safe_save_test
+      - run: ./build/safe_save_test.exe build/tests/safe_save testdata/sample.gds
