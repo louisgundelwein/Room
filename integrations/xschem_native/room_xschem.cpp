@@ -980,6 +980,7 @@ struct NetRebuild { std::vector<room::Net> nets; std::vector<Item> items; };
 //    keeps only those. Unlabelled nets keep the old name unless a wire label or a label on pins
 //    touching without a wire carried it; a made-up name new to its net that another saved net has
 //    becomes a free N$k.
+// 5. A net that continues an opened net keeps its position in the list; new nets go last.
 NetRebuild rebuildNets(const std::vector<room::Net> &opened, const WireEnds &oldWires, const WireNets &before, WireNets after,
                        std::vector<NetCandidate> earlier, const std::set<Position> &pins,
                        const std::map<uint64_t, std::string> &labels, uint64_t &highest)
@@ -1120,7 +1121,14 @@ NetRebuild rebuildNets(const std::vector<room::Net> &opened, const WireEnds &old
         do name = "N$" + std::to_string(++next); while (names.count(name));
         names.insert(name); rename(out.nets[k], name);
     }
-    return out;
+    // A net continuing an opened one takes its place; new nets follow in the order made.
+    std::vector<size_t> order(out.nets.size());
+    for (size_t k = 0; k < order.size(); ++k) order[k] = k;
+    const auto slot = [&](size_t k) { return out.items[k].original.value_or(opened.size()); };
+    std::stable_sort(order.begin(), order.end(), [&](size_t a, size_t b) { return slot(a) < slot(b); });
+    NetRebuild sorted;
+    for (const auto k : order) { sorted.nets.push_back(std::move(out.nets[k])); sorted.items.push_back(out.items[k]); }
+    return sorted;
 }
 
 // Diff the staged snapshot against the opened view by id and build the saved block.
