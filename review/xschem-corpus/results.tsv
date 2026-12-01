@@ -1,0 +1,867 @@
+schematic	main	pr2_lib	pr3_lib	pr3_lib_pins	pr3_lib_bad_pins	pr3_refusal
+analog-academy/modules/module_0_foundations/PEX_Demo/invert_test.sch	agree	agree	agree	15	0	
+analog-academy/modules/module_0_foundations/inverter/inverter.sch	disagree	agree	agree	12	0	
+analog-academy/modules/module_0_foundations/inverter/inverter_tb.sch	agree	agree	agree	15	0	
+analog-academy/modules/module_0_foundations/lvs_tester/schematic/lvs_tester.sch	agree	agree	agree	12	0	
+analog-academy/modules/module_1_bandgap_reference/part_1_OTA/gmid_example/schematic/two_stage_OTA.sch	disagree	agree	agree	33	0	
+analog-academy/modules/module_1_bandgap_reference/part_1_OTA/gmid_example/testbenches/ota_testbench.sch	disagree	agree	agree	29	0	
+analog-academy/modules/module_1_bandgap_reference/part_1_OTA/gmid_example/testbenches/ota_testbench_mc_mis.sch	disagree	agree	agree	23	0	
+analog-academy/modules/module_1_bandgap_reference/part_1_OTA/schematic/two_stage_OTA.sch	disagree	agree	agree	44	0	
+analog-academy/modules/module_1_bandgap_reference/part_1_OTA/testbenches/ota_testbench.sch	disagree	agree	agree	69	0	
+analog-academy/modules/module_1_bandgap_reference/part_1_OTA/testbenches/ota_testbench_mc_mis.sch	disagree	agree	agree	23	0	
+analog-academy/modules/module_1_bandgap_reference/part_2_full_bgr/schematic/bandgap_MC.sch	disagree	disagree	agree	81	0	
+analog-academy/modules/module_1_bandgap_reference/part_2_full_bgr/schematic/bandgap_reference.sch	disagree	agree	agree	77	0	
+analog-academy/modules/module_1_bandgap_reference/part_2_full_bgr/schematic/bandgap_reference_temp.sch	disagree	agree	agree	77	0	
+analog-academy/modules/module_1_bandgap_reference/part_2_full_bgr/schematic/verilog/veriloga_tbs/tb_diff_amp.sch	agree	agree	agree	11	0	
+analog-academy/modules/module_1_bandgap_reference/part_3_layout/BGR_layout/final_bandgapreference/schematic_mod/full_bandgap.sch	disagree	agree	agree	222	0	
+analog-academy/modules/module_1_bandgap_reference/part_3_layout/OTA_layout/full_OTA/schematic_mod/two_stage_OTA_layout.sch	disagree	agree	agree	124	0	
+analog-academy/modules/module_1_bandgap_reference/part_3_layout/OTA_layout/input_pair/schematic_mod/input_common_centroid.sch	disagree	agree	agree	46	0	
+analog-academy/modules/module_1_bandgap_reference/part_3_layout/OTA_layout/input_stage/schematic_mod/input_stage.sch	agree	agree	agree	29	0	
+analog-academy/modules/module_1_bandgap_reference/part_3_layout/OTA_layout/output_stage/schematic_mod/output_stage.sch	disagree	agree	agree	32	0	
+analog-academy/modules/module_1_bandgap_reference/part_3_layout/startup_circuit/schematic_mod/startup_circuit.sch	disagree	disagree	agree	37	0	
+analog-academy/modules/module_2_50GHz_MPA/part_1_biasing/schematic/bias_1_fingers/bias_1_fingers.sch	nopins	nopins	nopins			
+analog-academy/modules/module_2_50GHz_MPA/part_1_biasing/schematic/bias_2_stability/bias_2_stability.sch	nopins	nopins	nopins			
+analog-academy/modules/module_2_50GHz_MPA/part_2_matching_ideal/schematic/input_matching.sch	nopins	nopins	nopins			
+analog-academy/modules/module_2_50GHz_MPA/part_3_nonlinear_analysis/schematic/compression_1/harmonic_balance.sch	nopins	nopins	nopins			
+analog-academy/modules/module_2_50GHz_MPA/part_3_nonlinear_analysis/schematic/load_pull_2/load_pull_final.sch	nopins	nopins	nopins			
+analog-academy/modules/module_2_50GHz_MPA/part_4_layout_EMsims/em_components/T_connection_2/post_layout_sim/schematic/Tcon_post_sim.sch	nopins	nopins	nopins			
+analog-academy/modules/module_2_50GHz_MPA/part_4_layout_EMsims/em_components/core_1/post_layout_sim/schematic/core_pl_sim.sch	nopins	nopins	nopins			
+analog-academy/modules/module_2_50GHz_MPA/part_4_layout_EMsims/lumped_modelling/em_models_subcircuits/T_conn_subcircuit/T_connection.sch	nopins	nopins	nopins			
+analog-academy/modules/module_2_50GHz_MPA/part_4_layout_EMsims/lumped_modelling/em_models_subcircuits/core_subcircuit/BJT_core.sch	nopins	nopins	nopins			
+analog-academy/modules/module_3_8_bit_SAR_ADC/part_1_comparator/schematic/dynamic_comparator.sch	disagree	agree	agree	59	0	
+analog-academy/modules/module_3_8_bit_SAR_ADC/part_1_comparator/testbench/comparator_tb.sch	disagree	agree	agree	42	0	
+analog-academy/modules/module_3_8_bit_SAR_ADC/part_1_comparator/testbench/offset_MC_analysis.sch	disagree	agree	agree	42	0	
+analog-academy/modules/module_3_8_bit_SAR_ADC/part_2_digital_comps/T_gate/schematic/T_gate.sch	agree	agree	agree	14	0	
+analog-academy/modules/module_3_8_bit_SAR_ADC/part_2_digital_comps/T_gate/testbench/T_gate_switch_tb.sch	agree	agree	agree	41	0	
+analog-academy/modules/module_3_8_bit_SAR_ADC/part_2_digital_comps/algorithm/xschem/sar_logic_tb.sch	agree	agree	agree	128	0	
+analog-academy/modules/module_3_8_bit_SAR_ADC/part_2_digital_comps/bootstrap_switch/schematic/bootstrap_switch.sch	disagree	agree	agree	95	0	
+analog-academy/modules/module_3_8_bit_SAR_ADC/part_2_digital_comps/bootstrap_switch/schematic/inverter.sch	agree	agree	agree	14	0	
+analog-academy/modules/module_3_8_bit_SAR_ADC/part_2_digital_comps/bootstrap_switch/testbench/bootstrap_switch_tbs.sch	agree	agree	agree	25	0	
+analog-academy/modules/module_3_8_bit_SAR_ADC/part_2_digital_comps/nand_gate/schematic/nand_gate.sch	agree	agree	agree	27	0	
+analog-academy/modules/module_3_8_bit_SAR_ADC/part_2_digital_comps/nand_gate/testbench/nand_tb.sch	disagree	agree	agree	24	0	
+analog-academy/modules/module_3_8_bit_SAR_ADC/part_3_array_components/C-DAC/C-DAC.sch	agree	agree	agree	28	0	
+analog-academy/modules/module_3_8_bit_SAR_ADC/part_3_array_components/switch_array/switch_array.sch	agree	agree	agree	182	0	
+analog-academy/modules/module_3_8_bit_SAR_ADC/part_4_SAR_ADC/SAR_ADC_tb.sch	disagree	agree	agree	254	0	
+analog-academy/modules/module_3_8_bit_SAR_ADC/part_4_SAR_ADC/sar_adc_tutorial.sch	disagree	agree	agree	254	0	
+analog-academy/modules/module_3_8_bit_SAR_ADC/part_5_analog_layout/comparator/layout/misc/input_pair/schematic_mod/input_pair_cm.sch	agree	agree	agree	16	0	
+analog-academy/modules/module_3_8_bit_SAR_ADC/part_5_analog_layout/comparator/layout/misc/load/schematic_mod/load.sch	disagree	agree	agree	31	0	
+analog-academy/modules/module_3_8_bit_SAR_ADC/part_5_analog_layout/comparator/layout/schematic/DIFF_COMPARATOR.sch	disagree	agree	agree	79	0	
+analog-academy/modules/module_3_8_bit_SAR_ADC/part_5_analog_layout/comparator/xschem_post_layout/testbench/comparator_tb.sch	disagree	agree	agree	42	0	
+analog-academy/modules/module_3_8_bit_SAR_ADC/part_5_analog_layout/comparator/xschem_post_layout/testbench/offset_MC_analysis.sch	disagree	agree	agree	42	0	
+analog-academy/utils/PEX_Demo/inverter.sch	agree	agree	agree	16	0	
+analog-academy/utils/PEX_Demo/inverter_tb.sch	agree	agree	agree	19	0	
+analog-academy/utils/PEX_Demo/xschem/inverter_tb_pex.sch	agree	agree	agree	15	0	
+analog-academy/utils/gmid_demonstration/testbench/ota_testbench.sch	disagree	agree	agree	29	0	
+analog-academy/utils/gmid_demonstration/testbench/schematic.sch	disagree	agree	agree	31	0	
+analog-course/cace/templates/ota-5t-ac.sch	disagree	agree	agree	29	0	
+analog-course/cace/templates/ota-5t-noise.sch	disagree	agree	agree	29	0	
+analog-course/cace/templates/ota-5t-tran.sch	disagree	agree	agree	29	0	
+analog-course/cace/templates/ota-improved-ac.sch	disagree	agree	agree	29	0	
+analog-course/cace/templates/ota-improved-noise.sch	disagree	agree	agree	29	0	
+analog-course/cace/templates/ota-improved-tran.sch	disagree	agree	agree	29	0	
+analog-course/xschem/bandgap_banba.sch	agree	agree	agree	100	0	
+analog-course/xschem/bandgap_banba_res-13k.sch	agree	agree	agree	8	0	
+analog-course/xschem/bandgap_banba_res-40k.sch	agree	agree	agree	8	0	
+analog-course/xschem/bandgap_banba_tb.sch	agree	agree	agree	14	0	
+analog-course/xschem/bandgap_simple.sch	agree	agree	agree	87	0	
+analog-course/xschem/bandgap_simple_res-10k.sch	agree	agree	agree	8	0	
+analog-course/xschem/bandgap_simple_res-37k5.sch	agree	agree	agree	13	0	
+analog-course/xschem/bandgap_simple_res-6k.sch	agree	agree	agree	8	0	
+analog-course/xschem/current_mirror.sch	disagree	agree	agree	42	0	
+analog-course/xschem/current_mirror_improved.sch	disagree	agree	agree	42	0	
+analog-course/xschem/current_mirror_variations.sch	disagree	disagree	agree	112	0	
+analog-course/xschem/dc_hv_nmos.sch	disagree	agree	agree	16	0	
+analog-course/xschem/dc_hv_pmos.sch	disagree	agree	agree	15	0	
+analog-course/xschem/dc_lv_nmos.sch	disagree	agree	agree	16	0	
+analog-course/xschem/dc_lv_pmos.sch	disagree	agree	agree	15	0	
+analog-course/xschem/measurement_amplifier.sch	agree	agree	agree	20	0	
+analog-course/xschem/mosfet_diode_impedance.sch	agree	agree	agree	13	0	
+analog-course/xschem/mosfet_diode_loopgain.sch	disagree	disagree	agree	65	0	
+analog-course/xschem/mosfet_diode_noise.sch	agree	agree	agree	13	0	
+analog-course/xschem/mosfet_diode_settling.sch	agree	agree	agree	18	0	
+analog-course/xschem/mosfet_diode_sizing.sch	agree	agree	agree	13	0	
+analog-course/xschem/noisetest_sg13cmos5l_lv_nmos.sch	agree	agree	agree	21	0	
+analog-course/xschem/ota-5t.sch	agree	agree	agree	64	0	
+analog-course/xschem/ota-5t_tb-ac.sch	disagree	agree	agree	31	0	
+analog-course/xschem/ota-5t_tb-loopgain.sch	disagree	agree	agree	100	0	
+analog-course/xschem/ota-5t_tb-noise.sch	disagree	agree	agree	31	0	
+analog-course/xschem/ota-5t_tb-tran.sch	disagree	agree	agree	29	0	
+analog-course/xschem/ota-diff.sch	disagree	disagree	agree	115	0	
+analog-course/xschem/ota-diff_tb-acol.sch	disagree	disagree	agree	85	0	
+analog-course/xschem/ota-improved.sch	disagree	disagree	agree	161	0	
+analog-course/xschem/ota-improved_tb-ac.sch	disagree	agree	agree	29	0	
+analog-course/xschem/ota-improved_tb-loopgain.sch	disagree	agree	agree	100	0	
+analog-course/xschem/ota-improved_tb-noise.sch	disagree	agree	agree	31	0	
+analog-course/xschem/ota-improved_tb-tran.sch	disagree	agree	agree	29	0	
+analog-course/xschem/techsweep_sg13cmos5l_hv_nmos.sch	agree	agree	agree	21	0	
+analog-course/xschem/techsweep_sg13cmos5l_hv_pmos.sch	agree	agree	agree	21	0	
+analog-course/xschem/techsweep_sg13cmos5l_lv_nmos.sch	agree	agree	agree	21	0	
+analog-course/xschem/techsweep_sg13cmos5l_lv_pmos.sch	agree	agree	agree	21	0	
+analog-course/xschem/transmission_gate/testbenches/transmission_gate_tb_dc_Ileak.sch	agree	agree	agree	36	0	
+analog-course/xschem/transmission_gate/testbenches/transmission_gate_tb_dc_Ron.sch	agree	agree	agree	30	0	
+analog-course/xschem/transmission_gate/testbenches/transmission_gate_tb_op.sch	agree	agree	agree	34	0	
+analog-course/xschem/transmission_gate/testbenches/transmission_gate_tb_tran.sch	agree	agree	agree	34	0	
+analog-course/xschem/transmission_gate/transmission_gate_w_dummy.sch	agree	agree	agree	24	0	
+analog-course/xschem/transmission_gate/transmission_gate_wo_dummy.sch	agree	agree	agree	14	0	
+cmos5l-pdk/libs.tech/xschem/sg13cmos5l_pr/gallery.sch	agree	agree	agree	74	0	
+cmos5l-pdk/libs.tech/xschem/sg13cmos5l_stdcells/IHP130_stdcells.sch	agree	agree	agree	224	0	
+cmos5l-pdk/libs.tech/xschem/sg13cmos5l_stdcells/digitest.sch	agree	agree	agree	26	0	
+cmos5l-pdk/libs.tech/xschem/sg13cmos5l_stdcells/sg13cmos5l_inv_1.sch	agree	agree	agree	12	0	
+cmos5l-pdk/libs.tech/xschem/sg13cmos5l_stdcells/sg13cmos5l_sdfrbp_2.sch	agree	agree	agree	218	0	
+cmos5l-pdk/libs.tech/xschem/sg13cmos5l_stdcells/sg13g2_inv_1.sch	agree	agree	agree	12	0	
+cmos5l-pdk/libs.tech/xschem/sg13cmos5l_stdcells/sg13g2_sdfrbp_2.sch	agree	agree	agree	218	0	
+cmos5l-pdk/libs.tech/xschem/sg13cmos5l_stdcells/tran_inv.sch	agree	agree	agree	8	0	
+cmos5l-pdk/libs.tech/xschem/start_page.sch	nopins	nopins	nopins			
+cmos5l-pdk/libs.tech/xschem/tests/IHP_testcases.sch	nopins	nopins	nopins			
+cmos5l-pdk/libs.tech/xschem/tests/ac_cap_cmomf.sch	agree	agree	agree	10	0	
+cmos5l-pdk/libs.tech/xschem/tests/ac_cap_cmomi.sch	agree	agree	agree	10	0	
+cmos5l-pdk/libs.tech/xschem/tests/dc_pnpMPA.sch	disagree	disagree	agree	15	0	
+cmos5l-pdk/libs.tech/xschem/tests/tran_cap_cmomf.sch	agree	agree	agree	10	0	
+cmos5l-pdk/libs.tech/xschem/tests/tran_cap_cmomi.sch	agree	agree	agree	10	0	
+ihp-bandgap/design/bandgap_amp.sch	disagree	disagree	agree	72	0	
+ihp-bandgap/design/bandgap_core.sch	disagree	disagree	agree	86	0	
+ihp-bandgap/design/bandgap_startup.sch	disagree	disagree	agree	20	0	
+ihp-bandgap/design/bandgap_top.sch	disagree	disagree	agree	30	0	
+ihp-bandgap/design/bandgap_trim.sch	disagree	refused	refused			error: Unterminated string in Xschem C record
+ihp-bandgap/design/sg13cmos5l/bandgap_amp.sch	disagree	disagree	agree	72	0	
+ihp-bandgap/design/sg13cmos5l/bandgap_core.sch	disagree	disagree	agree	50	0	
+ihp-bandgap/design/sg13cmos5l/bandgap_startup.sch	disagree	disagree	agree	20	0	
+ihp-bandgap/design/sg13cmos5l/bandgap_top.sch	disagree	disagree	agree	30	0	
+ihp-to-apr2025/160GHz_LNA/design_data/qucs-s/160GHz_LNA(MAIN).sch	nopins	nopins	nopins			
+ihp-to-apr2025/160GHz_LNA/design_data/qucs-s/160GHz_LNA_pi_model.sch	nopins	nopins	nopins			
+ihp-to-apr2025/40_GHZ_LOW_NOISE_TIA/design_data/qucs-s/40_GHz_Low_Noise_TIA.sch	nopins	nopins	nopins			
+ihp-to-apr2025/97_GHZ_LINEAR_TIA/design_data/qucs-s/97_GHZ_LINEAR_TIA.sch	nopins	nopins	nopins			
+ihp-to-apr2025/DC_to_130_GHz_TIA/design_1/design_data/qucs-s/DC_to_130_GHz_TIA.sch	nopins	nopins	nopins			
+ihp-to-apr2025/DC_to_130_GHz_TIA/design_2/design_data/qucs-s/3_Stage_2nd_Design.sch	nopins	nopins	nopins			
+ihp-to-apr2025/GPS_LNA/design_data/lvs/lna_full_base.sch	agree	agree	agree	74	0	
+ihp-to-apr2025/GPS_LNA/design_data/lvs/lna_full_base_lvs.sch	agree	agree	agree	65	0	
+ihp-to-apr2025/GPS_LNA/design_data/lvs/lna_full_lvs.sch	agree	agree	agree	65	0	
+ihp-to-apr2025/GPS_LNA/design_data/lvs/lna_nmos_base.sch	agree	agree	agree	31	0	
+ihp-to-apr2025/GPS_LNA/design_data/lvs/lna_nmos_base_lvs.sch	agree	agree	agree	28	0	
+ihp-to-apr2025/GPS_LNA/design_data/lvs/lna_npn_base.sch	agree	agree	agree	71	0	
+ihp-to-apr2025/GPS_LNA/design_data/lvs/lna_npn_base_lvs.sch	agree	agree	agree	68	0	
+ihp-to-apr2025/GPS_LNA/design_data/lvs/lna_npn_pad.sch	disagree	agree	agree	120	0	
+ihp-to-apr2025/GPS_LNA/design_data/lvs/lna_npn_pad_lvs.sch	disagree	agree	agree	117	0	
+ihp-to-apr2025/GPS_LNA/design_data/lvs/parts/inp.sch	agree	agree	agree	11	0	
+ihp-to-apr2025/GPS_LNA/design_data/lvs/parts/inp_lvs.sch	agree	agree	agree	8	0	
+ihp-to-apr2025/GPS_LNA/design_data/lvs/parts/nmos_200.sch	agree	agree	agree	8	0	
+ihp-to-apr2025/GPS_LNA/design_data/lvs/parts/nmos_200_2.sch	agree	agree	agree	13	0	
+ihp-to-apr2025/GPS_LNA/design_data/lvs/parts/npn_60.sch	agree	agree	agree	28	0	
+ihp-to-apr2025/GPS_LNA/design_data/lvs/parts/npn_60_2.sch	agree	agree	agree	53	0	
+ihp-to-apr2025/GPS_LNA/design_data/lvs/parts/pad_diode.sch	disagree	agree	agree	10	0	
+ihp-to-apr2025/GPS_LNA/design_data/lvs/parts/pad_diode_7.sch	disagree	agree	agree	56	0	
+ihp-to-apr2025/GPS_LNA/design_data/lvs/parts/vbias.sch	agree	agree	agree	11	0	
+ihp-to-apr2025/GPS_LNA/design_data/lvs/parts/vbias_inp.sch	agree	agree	agree	20	0	
+ihp-to-apr2025/GPS_LNA/design_data/lvs/parts/vbias_inp_lvs.sch	agree	agree	agree	17	0	
+ihp-to-apr2025/GPS_LNA/design_data/qucs-s/lna_nmos_tb.sch	nopins	nopins	nopins			
+ihp-to-apr2025/GPS_LNA/design_data/qucs-s/lna_npn_tb.sch	nopins	nopins	nopins			
+ihp-to-apr2025/GPS_LNA/design_data/xschem/lna_all_pad.sch	disagree	disagree	disagree	302	51	
+ihp-to-apr2025/GPS_LNA/design_data/xschem/lna_full_base.sch	agree	agree	agree	74	0	
+ihp-to-apr2025/GPS_LNA/design_data/xschem/lna_full_pad.sch	disagree	agree	agree	102	0	
+ihp-to-apr2025/GPS_LNA/design_data/xschem/lna_nmos_base.sch	agree	agree	agree	31	0	
+ihp-to-apr2025/GPS_LNA/design_data/xschem/lna_nmos_pad.sch	disagree	agree	agree	80	0	
+ihp-to-apr2025/GPS_LNA/design_data/xschem/lna_npn_base.sch	agree	agree	agree	71	0	
+ihp-to-apr2025/GPS_LNA/design_data/xschem/lna_npn_pad.sch	disagree	agree	agree	120	0	
+ihp-to-apr2025/GPS_LNA/design_data/xyce/lna_tb_xyce_rf_npn.sch	disagree	agree	agree	110	0	
+ihp-to-apr2025/GPS_LNA/design_data/xyce/lna_tb_xyce_rf_npn_pad.sch	disagree	agree	agree	131	0	
+ihp-to-apr2025/GPS_LNA/design_data/xyce/lna_tb_xyce_rf_rfmos.sch	disagree	agree	agree	70	0	
+ihp-to-apr2025/GPS_LNA/design_data/xyce/lna_tb_xyce_rf_rfmos_pad.sch	disagree	agree	agree	91	0	
+ihp-to-apr2025/Mixer5GHz/design_data/xschem/Mixer5GHz.sch	disagree	disagree	agree	106	0	
+ihp-to-apr2025/PA_180GHz/design_data/qucs-s/Four_way_PA/four_way_PA@180GHz.sch	nopins	nopins	nopins			
+ihp-to-apr2025/PA_180GHz/design_data/qucs-s/Two_way_PA/two_way_PA@180GHz.sch	nopins	nopins	nopins			
+ihp-to-apr2025/PA_180GHz/design_data/qucs-s/Unit_Cell.sch	nopins	nopins	nopins			
+ihp-to-apr2025/VCO_130nm_LSI/design_data/xschem/CS_VCO.sch	disagree	refused	refused			error: Instance x1: symbol vcocelltb.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-apr2025/VCO_130nm_LSI/design_dat
+ihp-to-apr2025/VCO_130nm_LSI/design_data/xschem/TB_VCO.sch	agree	refused	refused			error: Instance x1: symbol untitled-1.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-apr2025/VCO_130nm_LSI/design_da
+ihp-to-apr2025/active_L_VCOs/design_data/qucs-s/circuit.sch	nopins	nopins	nopins			
+ihp-to-apr2025/active_L_VCOs/design_data/xschem/DiV_CMOS/cmos_div2_150nm.sch	disagree	refused	refused			error: Instance l4: symbol pwroli.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-apr2025/active_L_VCOs/design_data/x
+ihp-to-apr2025/active_L_VCOs/design_data/xschem/DiV_CMOS/div2_lvmos_02.sch	disagree	refused	refused			error: Instance l4: symbol pwroli.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-apr2025/active_L_VCOs/design_data/x
+ihp-to-apr2025/active_L_VCOs/design_data/xschem/DiV_CMOS/divider8_lvmos.sch	disagree	refused	refused			error: Instance l2: symbol pwroli.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-apr2025/active_L_VCOs/design_data/x
+ihp-to-apr2025/active_L_VCOs/design_data/xschem/DiV_CMOS/divider_lvl_lvmos.sch	disagree	refused	refused			error: Instance l2: symbol pwroli.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-apr2025/active_L_VCOs/design_data/x
+ihp-to-apr2025/active_L_VCOs/design_data/xschem/DiV_CMOS/divider_lvmos_TB.sch	disagree	refused	refused			error: Instance l17: symbol pwroli.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-apr2025/active_L_VCOs/design_data/
+ihp-to-apr2025/active_L_VCOs/design_data/xschem/DiV_CMOS/divider_lvmos_TB_min.sch	disagree	refused	refused			error: Instance l17: symbol pwroli.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-apr2025/active_L_VCOs/design_data/
+ihp-to-apr2025/active_L_VCOs/design_data/xschem/DiV_CMOS/divider_lvmos_test_022_xyce.sch	disagree	refused	refused			error: Instance l17: symbol pwroli.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-apr2025/active_L_VCOs/design_data/
+ihp-to-apr2025/active_L_VCOs/design_data/xschem/DiV_CMOS/divider_lvmos_test_024_min_xyce__lgtest.sch	disagree	refused	refused			error: Instance l17: symbol pwroli.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-apr2025/active_L_VCOs/design_data/
+ihp-to-apr2025/active_L_VCOs/design_data/xschem/DiV_CMOS/lvl_lvmos.sch	agree	refused	refused			error: Instance l4: symbol pwroli.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-apr2025/active_L_VCOs/design_data/x
+ihp-to-apr2025/active_L_VCOs/design_data/xschem/DiV_CMOS/lvl_lvmos_150n.sch	disagree	refused	refused			error: Instance l4: symbol pwroli.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-apr2025/active_L_VCOs/design_data/x
+ihp-to-apr2025/active_L_VCOs/design_data/xschem/DiV_CMOS/static_div2_lv_mos.sch	disagree	refused	refused			error: Instance l4: symbol pwroli.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-apr2025/active_L_VCOs/design_data/x
+ihp-to-apr2025/active_L_VCOs/design_data/xschem/DiV_CMOS/static_div2_lv_mos_2.sch	disagree	refused	refused			error: Instance l4: symbol pwroli.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-apr2025/active_L_VCOs/design_data/x
+ihp-to-apr2025/active_L_VCOs/design_data/xschem/VCO_CMOS/VCO_TB_schmitz_hampel_043_discrete.sch	disagree	refused	refused			error: Instance l17: symbol pwroli.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-apr2025/active_L_VCOs/design_data/
+ihp-to-apr2025/active_L_VCOs/design_data/xschem/VCO_CMOS/VCO_TB_schmitz_hampel_044_discrete.sch	disagree	refused	refused			error: Instance l17: symbol pwroli.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-apr2025/active_L_VCOs/design_data/
+ihp-to-apr2025/active_L_VCOs/design_data/xschem/VCO_CMOS/VCO_TB_schmitz_hampel_044_discrete_CDL_export.sch	disagree	refused	refused			error: Instance l17: symbol pwroli.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-apr2025/active_L_VCOs/design_data/
+ihp-to-apr2025/active_L_VCOs/design_data/xschem/VCO_CMOS/VCO_TB_schmitz_hampel_044b_discrete.sch	disagree	refused	refused			error: Instance l17: symbol pwroli.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-apr2025/active_L_VCOs/design_data/
+ihp-to-apr2025/active_L_VCOs/design_data/xschem/VCO_CMOS/VCO_TB_schmitz_hampel_054.sch	disagree	refused	refused			error: Instance l17: symbol pwroli.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-apr2025/active_L_VCOs/design_data/
+ihp-to-apr2025/active_L_VCOs/design_data/xschem/VCO_CMOS/VCO_TB_schmitz_hampel_055.sch	disagree	refused	refused			error: Instance l17: symbol pwroli.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-apr2025/active_L_VCOs/design_data/
+ihp-to-apr2025/active_L_VCOs/design_data/xschem/VCO_CMOS/VCO_TB_schmitz_hampel_056_mist.sch	disagree	refused	refused			error: Instance l17: symbol pwroli.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-apr2025/active_L_VCOs/design_data/
+ihp-to-apr2025/active_L_VCOs/design_data/xschem/VCO_CMOS/VCO_schmitz_hampel_01.sch	disagree	refused	refused			error: Instance l38: symbol pwroli.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-apr2025/active_L_VCOs/design_data/
+ihp-to-apr2025/active_L_VCOs/design_data/xschem/VCO_CMOS/VCO_schmitz_hampel_10.sch	disagree	refused	refused			error: Instance l2: symbol pwroli.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-apr2025/active_L_VCOs/design_data/x
+ihp-to-apr2025/active_L_VCOs/design_data/xschem/VCO_CMOS/VCO_schmitz_hampel_11.sch	disagree	refused	refused			error: Instance l2: symbol pwroli.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-apr2025/active_L_VCOs/design_data/x
+ihp-to-apr2025/active_L_VCOs/design_data/xschem/VCO_CMOS/VCO_schmitz_hampel_12.sch	disagree	refused	refused			error: Instance l2: symbol pwroli.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-apr2025/active_L_VCOs/design_data/x
+ihp-to-apr2025/active_L_VCOs/design_data/xschem/VCO_CMOS/dual_inv.sch	disagree	refused	refused			error: Instance l24: symbol pwroli.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-apr2025/active_L_VCOs/design_data/
+ihp-to-apr2025/bandgap_ref_cmos/design_data/xschem/part_1_OTA/testbenches/ota_testbench.sch	disagree	agree	agree	69	0	
+ihp-to-apr2025/bandgap_ref_cmos/design_data/xschem/part_1_OTA/testbenches/ota_testbench_mc_mis.sch	disagree	agree	agree	23	0	
+ihp-to-apr2025/bandgap_ref_cmos/design_data/xschem/part_1_OTA/two_stage_OTA.sch	disagree	agree	agree	44	0	
+ihp-to-apr2025/bandgap_ref_cmos/design_data/xschem/part_2_full_bgr/bandgap_MC.sch	disagree	agree	agree	77	0	
+ihp-to-apr2025/bandgap_ref_cmos/design_data/xschem/part_2_full_bgr/bandgap_reference.sch	disagree	agree	agree	77	0	
+ihp-to-apr2025/bandgap_ref_cmos/design_data/xschem/part_2_full_bgr/bandgap_reference_temp.sch	disagree	agree	agree	77	0	
+ihp-to-dec2024/ExampleDesign/design_data/qucs-s/circuit.sch	nopins	nopins	nopins			
+ihp-to-dec2024/ExampleDesign/design_data/xschem/circuit.sch	nopins	nopins	nopins			
+ihp-to-dec2024/ExampleDesign/design_data/xschem/circuit_tb.sch	nopins	nopins	nopins			
+ihp-to-dec2024/RF_amplifiers/design_data/xschem/OTA/OTA33.sch	disagree	refused	refused			error: Instance x12 (symbol tcleval([xschem get current_dirname]/OTA33_BiAS.sym)): symbol reference is a Tcl expression, which only Xschem can evaluate
+ihp-to-dec2024/RF_amplifiers/design_data/xschem/OTA/OTA33_BiAS.sch	disagree	disagree	disagree	59	5	
+ihp-to-dec2024/RF_amplifiers/design_data/xschem/OTA/OTA33_no_mim.sch	disagree	refused	refused			error: Instance x12 (symbol tcleval([xschem get current_dirname]/OTA33_BiAS.sym)): symbol reference is a Tcl expression, which only Xschem can evaluate
+ihp-to-dec2024/RF_amplifiers/design_data/xschem/OTA/OTA33_test_xyce.sch	disagree	refused	refused			error: Instance x7 (symbol tcleval(tcleval([xschem get current_dirname]/OTA33.sym))): symbol reference is a Tcl expression, which only Xschem can evaluate
+ihp-to-dec2024/RF_amplifiers/design_data/xschem/OTA/OTA33_test_xyce_no_mim.sch	disagree	refused	refused			error: Instance x7 (symbol tcleval(tcleval([xschem get current_dirname]/OTA33.sym))): symbol reference is a Tcl expression, which only Xschem can evaluate
+ihp-to-dec2024/RF_amplifiers/design_data/xschem/amplifiers/DiFF_0dBdB.sch	disagree	disagree	agree	142	0	
+ihp-to-dec2024/RF_amplifiers/design_data/xschem/amplifiers/H_DiFF_15dB.sch	disagree	disagree	agree	120	0	
+ihp-to-dec2024/RF_amplifiers/design_data/xschem/amplifiers/H_SiNGLE.sch	disagree	refused	refused			error: Instance C2: symbol cap_cmim.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-dec2024/RF_amplifiers/design_data
+ihp-to-dec2024/RF_amplifiers/design_data/xschem/amplifiers/amplifiers_TB_xyce.sch	disagree	refused	refused			error: Instance x12 (symbol tcleval(tcleval([xschem get current_dirname]/hamp.sym))): symbol reference is a Tcl expression, which only Xschem can evaluate
+ihp-to-dec2024/RF_amplifiers/design_data/xschem/amplifiers/hamp.sch	disagree	disagree	agree	12	0	
+ihp-to-dec2024/RF_amplifiers/design_data/xschem/shunt_regulator/OTA33_BiAS.sch	disagree	disagree	disagree	59	5	
+ihp-to-dec2024/RF_amplifiers/design_data/xschem/shunt_regulator/OTA3C.sch	disagree	refused	refused			error: Instance x12 (symbol tcleval([xschem get current_dirname]/OTA33_BiAS.sym)): symbol reference is a Tcl expression, which only Xschem can evaluate
+ihp-to-dec2024/RF_amplifiers/design_data/xschem/shunt_regulator/SHUNT_3V1.sch	disagree	refused	refused			error: Instance x12 (symbol tcleval(tcleval([xschem get current_dirname]/OTA3C.sym))): symbol reference is a Tcl expression, which only Xschem can evaluate
+ihp-to-dec2024/symbol/ammeter_lvs.sch	disagree	disagree	refused			error: Device pins at (300, -400) touch without a wire but are on nets minus and plus: a short Xschem also reports; move a pin or a label
+ihp-to-dec2024/symbol/ammeter_short.sch	nopins	nopins	refused			error: Device pins at (240, -400) touch without a wire but are on nets minus and plus: a short Xschem also reports; move a pin or a label
+ihp-to-july2025/30_MHz_Fractional_N_PLL/design_data/xschem/11STG_VCO.sch	disagree	agree	agree	201	0	
+ihp-to-july2025/30_MHz_Fractional_N_PLL/design_data/xschem/11STG_VCO_TB.sch	agree	agree	agree	12	0	
+ihp-to-july2025/30_MHz_Fractional_N_PLL/design_data/xschem/3BIT_FREQ_DIV.sch	agree	refused	refused			error: Instance x3: symbol sg13g2_stdcells/sg13g2_tiehi.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-july2025/30_M
+ihp-to-july2025/30_MHz_Fractional_N_PLL/design_data/xschem/3BIT_FREQ_DIV_TB.sch	agree	agree	agree	37	0	
+ihp-to-july2025/30_MHz_Fractional_N_PLL/design_data/xschem/BIAS_GEN.sch	disagree	agree	agree	76	0	
+ihp-to-july2025/30_MHz_Fractional_N_PLL/design_data/xschem/BIAS_GEN_TB.sch	agree	agree	agree	22	0	
+ihp-to-july2025/30_MHz_Fractional_N_PLL/design_data/xschem/CHRG_PUMP.sch	disagree	agree	agree	36	0	
+ihp-to-july2025/30_MHz_Fractional_N_PLL/design_data/xschem/CHRG_PUMP_TB.sch	disagree	agree	agree	47	0	
+ihp-to-july2025/30_MHz_Fractional_N_PLL/design_data/xschem/DFF_nCLK.sch	agree	refused	refused			error: Instance x1: symbol sg13g2_stdcells/sg13g2_dfrbp_1.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-july2025/30
+ihp-to-july2025/30_MHz_Fractional_N_PLL/design_data/xschem/DFF_nCLK_TB.sch	agree	agree	agree	27	0	
+ihp-to-july2025/30_MHz_Fractional_N_PLL/design_data/xschem/FREQ_DIV_CELL.sch	agree	refused	refused			error: Instance x3: symbol sg13g2_stdcells/sg13g2_xor2_1.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-july2025/30_
+ihp-to-july2025/30_MHz_Fractional_N_PLL/design_data/xschem/FREQ_DIV_CELL_TB.sch	agree	refused	refused			error: Instance x1: symbol freq_div_cell.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-july2025/30_MHz_Fractional_N
+ihp-to-july2025/30_MHz_Fractional_N_PLL/design_data/xschem/HALF_ADD.sch	agree	refused	refused			error: Instance x1: symbol sg13g2_stdcells/sg13g2_xor2_1.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-july2025/30_
+ihp-to-july2025/30_MHz_Fractional_N_PLL/design_data/xschem/HALF_ADD_TB.sch	agree	agree	agree	22	0	
+ihp-to-july2025/30_MHz_Fractional_N_PLL/design_data/xschem/INV.sch	disagree	agree	agree	12	0	
+ihp-to-july2025/30_MHz_Fractional_N_PLL/design_data/xschem/INV_TB.sch	agree	refused	refused			error: Instance x1: symbol inverter.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-july2025/30_MHz_Fractional_N_PLL/
+ihp-to-july2025/30_MHz_Fractional_N_PLL/design_data/xschem/LOOP_FILTER.sch	disagree	agree	agree	34	0	
+ihp-to-july2025/30_MHz_Fractional_N_PLL/design_data/xschem/PFD.sch	agree	agree	agree	104	0	
+ihp-to-july2025/30_MHz_Fractional_N_PLL/design_data/xschem/PFD_TB.sch	disagree	agree	agree	24	0	
+ihp-to-july2025/30_MHz_Fractional_N_PLL/design_data/xschem/PLL_3BIT_DIV.sch	agree	refused	refused			error: Instance x6: symbol sg13g2_stdcells/sg13g2_inv_1.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-july2025/30_M
+ihp-to-july2025/30_MHz_Fractional_N_PLL/design_data/xschem/PLL_3BIT_DIV_PEX_TB.sch	agree	agree	agree	48	0	
+ihp-to-july2025/30_MHz_Fractional_N_PLL/design_data/xschem/PLL_3BIT_DIV_TB.sch	agree	agree	agree	48	0	
+ihp-to-july2025/30_MHz_Fractional_N_PLL/design_data/xschem/VCO_INV.sch	agree	agree	agree	14	0	
+ihp-to-july2025/60_GHZ_MPA/design_data/lvs/60_ghz_mpa.sch	disagree	agree	agree	39	0	
+ihp-to-july2025/60_GHZ_MPA/openems/post_layout_sim/schematic/core_pl_sim.sch	nopins	nopins	nopins			
+ihp-to-july2025/60_GHZ_MPA/qucs-s/schematic/compression_1/harmonic_balance.sch	nopins	nopins	nopins			
+ihp-to-july2025/60_GHZ_MPA/qucs-s/schematic/load_pull_2/load_pull_final.sch	nopins	nopins	nopins			
+ihp-to-july2025/FMD_QNC_140GHz_Oscillator/design_data/qucs-s/140GHz_Oscillator.sch	nopins	nopins	nopins			
+ihp-to-july2025/FMD_QNC_Cascode_Doubler/design_data/qucs-s/cascode_doubler.sch	nopins	nopins	nopins			
+ihp-to-july2025/FMD_QNC_Cascode_Doubler/design_data/xschem/circuit.sch	nopins	nopins	nopins			
+ihp-to-july2025/FMD_QNC_Cascode_Doubler/design_data/xschem/circuit_tb.sch	nopins	nopins	nopins			
+ihp-to-july2025/FMD_QNC_D_Band_Phase_Shifter/design_data/qucs-s/D_Band_Phase_Shifter_prj/Buffer.sch	nopins	nopins	nopins			
+ihp-to-july2025/FMD_QNC_D_Band_Phase_Shifter/design_data/qucs-s/D_Band_Phase_Shifter_prj/Gain_Stage_1.sch	nopins	nopins	nopins			
+ihp-to-july2025/FMD_QNC_D_Band_Phase_Shifter/design_data/qucs-s/D_Band_Phase_Shifter_prj/Gain_Stage_2.sch	nopins	nopins	nopins			
+ihp-to-july2025/FMD_QNC_D_Band_Phase_Shifter/design_data/qucs-s/D_Band_Phase_Shifter_prj/Gain_Stage_3.sch	nopins	nopins	nopins			
+ihp-to-july2025/FMD_QNC_D_Band_Phase_Shifter/design_data/qucs-s/D_Band_Phase_Shifter_prj/Gain_Stage_4.sch	nopins	nopins	nopins			
+ihp-to-july2025/FMD_QNC_D_Band_Phase_Shifter/design_data/qucs-s/D_Band_Phase_Shifter_prj/Phase_Shift.sch	nopins	nopins	nopins			
+ihp-to-july2025/FMD_QNC_D_Band_Phase_Shifter/design_data/qucs-s/D_Band_Phase_Shifter_prj/Phase_Shifter.sch	nopins	nopins	nopins			
+ihp-to-july2025/FMD_QNC_D_Band_Power_Amplifier/design_data/qucs-s/D_Band_Phase_Shifter_prj/Buffer.sch	nopins	nopins	nopins			
+ihp-to-july2025/FMD_QNC_D_Band_Power_Amplifier/design_data/qucs-s/D_Band_Phase_Shifter_prj/Gain_Stage_1.sch	nopins	nopins	nopins			
+ihp-to-july2025/FMD_QNC_D_Band_Power_Amplifier/design_data/qucs-s/D_Band_Phase_Shifter_prj/Gain_Stage_2.sch	nopins	nopins	nopins			
+ihp-to-july2025/FMD_QNC_D_Band_Power_Amplifier/design_data/qucs-s/D_Band_Phase_Shifter_prj/Gain_Stage_3.sch	nopins	nopins	nopins			
+ihp-to-july2025/FMD_QNC_D_Band_Power_Amplifier/design_data/qucs-s/D_Band_Phase_Shifter_prj/Gain_Stage_4.sch	nopins	nopins	nopins			
+ihp-to-july2025/FMD_QNC_D_Band_Power_Amplifier/design_data/qucs-s/D_Band_Phase_Shifter_prj/Phase_Shift.sch	nopins	nopins	nopins			
+ihp-to-july2025/FMD_QNC_D_Band_Power_Amplifier/design_data/qucs-s/D_Band_Phase_Shifter_prj/Phase_Shifter.sch	nopins	nopins	nopins			
+ihp-to-july2025/FMD_QNC_MOS_VCO_LC/design_data/xschem/FMD_QNC_MOS_VCO_LC.sch	disagree	refused	refused			error: Instance l17: symbol pwroli.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-july2025/FMD_QNC_MOS_VCO_LC/design
+ihp-to-july2025/FMD_QNC_MOS_VCO_LC/design_data/xschem/LC_tank_01.sch	agree	refused	refused			error: Instance M43: symbol nmolis-sub.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-july2025/FMD_QNC_MOS_VCO_LC/de
+ihp-to-july2025/FMD_QNC_MOS_VCO_LC/design_data/xschem/LC_tank_02.sch	agree	refused	refused			error: Instance M43: symbol nmolis-sub.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-july2025/FMD_QNC_MOS_VCO_LC/de
+ihp-to-july2025/FMD_QNC_MOS_VCO_LC/design_data/xschem/LC_tank_03.sch	agree	refused	refused			error: Instance M43: symbol nmolis-sub.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-july2025/FMD_QNC_MOS_VCO_LC/de
+ihp-to-july2025/FMD_QNC_MOS_VCO_LC/design_data/xschem/VCO_LC.sch	agree	refused	refused			error: Instance l2: symbol pwroli.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-july2025/FMD_QNC_MOS_VCO_LC/design_
+ihp-to-july2025/FMD_QNC_MOS_VCO_LC/design_data/xschem/VCO_LC__TB_01.sch	disagree	refused	refused			error: Instance l17: symbol pwroli.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-july2025/FMD_QNC_MOS_VCO_LC/design
+ihp-to-july2025/FMD_QNC_MOS_VCO_LC/design_data/xschem/VCO_LC__TB_ac_01.sch	disagree	refused	refused			error: Instance l17: symbol pwroli.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-july2025/FMD_QNC_MOS_VCO_LC/design
+ihp-to-july2025/FMD_QNC_MOS_VCO_LC/design_data/xschem/VCO_LC__TB_tran_01.sch	agree	refused	refused			error: Instance l17: symbol pwroli.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-july2025/FMD_QNC_MOS_VCO_LC/design
+ihp-to-july2025/FMD_QNC_MOS_VCO_LC/design_data/xschem/VCO_LC__TB_tran_02.sch	disagree	refused	refused			error: Instance l17: symbol pwroli.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-july2025/FMD_QNC_MOS_VCO_LC/design
+ihp-to-july2025/FMD_QNC_MOS_VCO_LC/design_data/xschem/VCO_LC_chip__TB_tran_02.sch	disagree	refused	refused			error: Instance l17: symbol pwroli.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-july2025/FMD_QNC_MOS_VCO_LC/design
+ihp-to-july2025/FMD_QNC_MOS_VCO_LC/design_data/xschem/VCO_LC_core.sch	disagree	refused	refused			error: Instance l2: symbol pwroli.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-july2025/FMD_QNC_MOS_VCO_LC/design_
+ihp-to-july2025/FMD_QNC_MOS_VCO_LC/design_data/xschem/dual_inv.sch	disagree	refused	refused			error: Instance l24: symbol pwroli.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-july2025/FMD_QNC_MOS_VCO_LC/design
+ihp-to-july2025/FMD_QNC_MOS_VCO_LC/design_data/xschem/measuremenst_and_test_of_idas/VCO_LC__TB_03_ac_hv_nmosSW.sch	disagree	refused	refused			error: Instance l17: symbol pwroli.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-july2025/FMD_QNC_MOS_VCO_LC/design
+ihp-to-july2025/FMD_QNC_MOS_VCO_LC/design_data/xschem/measuremenst_and_test_of_idas/VCO_LC__TB_03_ac_lv_nmosSW.sch	disagree	refused	refused			error: Instance l17: symbol pwroli.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-july2025/FMD_QNC_MOS_VCO_LC/design
+ihp-to-july2025/FMD_QNC_MOS_VCO_LC/design_data/xschem/measuremenst_and_test_of_idas/VCO_LC__TB_04_ac_lv_nmosSW.sch	disagree	refused	refused			error: Instance l17: symbol pwroli.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-july2025/FMD_QNC_MOS_VCO_LC/design
+ihp-to-july2025/FMD_QNC_MOS_VCO_LC/design_data/xschem/measuremenst_and_test_of_idas/VCO_LC__TB_05_ac_lv_nmosSW.sch	disagree	refused	refused			error: Instance l17: symbol pwroli.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-july2025/FMD_QNC_MOS_VCO_LC/design
+ihp-to-july2025/FMD_QNC_MOS_VCO_LC/design_data/xschem/measuremenst_and_test_of_idas/VCO_LC__TB_ngspice_01.sch	disagree	refused	refused			error: Instance l17: symbol pwroli.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-july2025/FMD_QNC_MOS_VCO_LC/design
+ihp-to-july2025/FMD_QNC_MOS_VCO_LC/design_data/xschem/measuremenst_and_test_of_idas/ac_svaricap_test2.sch	disagree	agree	agree	19	0	
+ihp-to-july2025/FMD_QNC_MOS_VCO_LC/design_data/xschem/measuremenst_and_test_of_idas/ac_svaricap_test2_x30.sch	disagree	agree	agree	19	0	
+ihp-to-july2025/FMD_QNC_MOS_VCO_LC/design_data/xschem/measuremenst_and_test_of_idas/ac_svaricap_test3.sch	disagree	agree	agree	19	0	
+ihp-to-july2025/FMD_QNC_MOS_VCO_LC/design_data/xschem/measuremenst_and_test_of_idas/ac_svaricap_test4.sch	disagree	agree	agree	25	0	
+ihp-to-july2025/FMD_QNC_MOS_VCO_LC/design_data/xschem/measuremenst_and_test_of_idas/ac_svaricap_test5.sch	disagree	agree	agree	25	0	
+ihp-to-july2025/FMD_QNC_MOS_VCO_LC/design_data/xschem/measuremenst_and_test_of_idas/ac_svaricap_test6.sch	disagree	agree	agree	25	0	
+ihp-to-july2025/FMD_QNC_MOS_VCO_LC/design_data/xschem/measuremenst_and_test_of_idas/ac_svaricap_test7.sch	disagree	agree	agree	25	0	
+ihp-to-july2025/FMD_QNC_MOS_VCO_LC/design_data/xschem/measuremenst_and_test_of_idas/ac_svaricap_test7tran.sch	disagree	agree	agree	25	0	
+ihp-to-july2025/FMD_QNC_MOS_VCO_LC/design_data/xschem/measuremenst_and_test_of_idas/ac_svaricap_test8.sch	disagree	refused	refused			error: Instance M31: symbol nmolis-sub.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-july2025/FMD_QNC_MOS_VCO_LC/de
+ihp-to-july2025/FMD_QNC_MOS_VCO_LC/design_data/xschem/measuremenst_and_test_of_idas/tran_svaricap_test.sch	disagree	agree	agree	8	0	
+ihp-to-july2025/FMD_QNC_Quadcode_Doubler/design_data/qucs-s/quadcode_doubler.sch	nopins	nopins	nopins			
+ihp-to-july2025/FMD_QNC_Quadcode_Doubler/design_data/xschem/circuit.sch	nopins	nopins	nopins			
+ihp-to-july2025/FMD_QNC_Quadcode_Doubler/design_data/xschem/circuit_tb.sch	nopins	nopins	nopins			
+ihp-to-july2025/FMD_QNC_Stacked_180GHz_PA/design_data/qucs-s/Stacked_180GHz_PA.sch	nopins	nopins	nopins			
+ihp-to-july2025/FMD_QNC_Wideband_Quadcode_Distributed_Amplifier/design_data/qucs-s/Quadcode_Distributed_Amplifier_Netlist.sch	nopins	nopins	nopins			
+ihp-to-july2025/FMD_QNC_Wideband_Tricode_Distributed_Amplifier/design_data/qucs-s/Tricode_Distributed_Amplifier_Netlist.sch	nopins	nopins	nopins			
+ihp-to-july2025/HIGH_SPEED_UFSD_TIA/design_data/qucs-s/circuit.sch	nopins	nopins	nopins			
+ihp-to-july2025/HIGH_SPEED_UFSD_TIA/design_data/xschem/HIGH_SPEED_UFSD_TIAHIGH_SPEED_UFSD_TIA.sch	disagree	agree	agree	182	0	
+ihp-to-july2025/OTALED/design_data/xschem/FMD_QNC_foldedcascode.sch	disagree	agree	agree	160	0	
+ihp-to-july2025/OTALED/design_data/xschem/FMD_QNC_foldedcascode_ac.sch	disagree	refused	refused			error: Instance x1: symbol /foss/designs/thesis/TO_July2025_OTALED/OTALED/design_data/xschem/FMD_QNC_foldedcascode.sym not found (XSCHEM_LIBRARY_PATH /home/loui
+ihp-to-july2025/UpConverter_5GHz/design_data/xschem/FMD_QNC_UpConverter_5GHz.sch	disagree	disagree	agree	324	0	
+ihp-to-july2025/ledamp_ph70/design_data/xschem/FMD_QNC_ota_decoup.sch	disagree	agree	agree	180	0	
+ihp-to-july2025/ledamp_ph70/design_data/xschem/tb_FMD_QNC_ota_decoup_ac.sch	disagree	agree	agree	22	0	
+ihp-to-july2025/mWATTBAT/design_data/lvs/BALUN_MULT_10GSE_50GD_LVS.sch	agree	agree	agree	60	0	
+ihp-to-july2025/mWATTBAT/design_data/lvs/IFAMP_LVS.sch	agree	agree	agree	184	0	
+ihp-to-july2025/mWATTBAT/design_data/lvs/MIXER_LVS.sch	agree	agree	agree	83	0	
+ihp-to-july2025/mWATTBAT/design_data/lvs/MULT_50GD_150GD_LVS.sch	agree	agree	agree	69	0	
+ihp-to-july2025/mWATTBAT/design_data/lvs/RFAMP_150GD_LVS.sch	agree	agree	agree	73	0	
+ihp-to-july2025/mWATTBAT/design_data/lvs/RFAMP_50GD_LVS.sch	agree	agree	agree	75	0	
+ihp-to-july2025/mWATTBAT/design_data/lvs/RXAMP_150GD_LVS.sch	agree	agree	agree	73	0	
+ihp-to-july2025/mWATTBAT/design_data/lvs/TRX_LVS.sch	agree	agree	agree	4	0	
+ihp-to-july2025/mWATTBAT/design_data/lvs/TXAMP_150GD_LVS.sch	agree	agree	agree	73	0	
+ihp-to-july2025/mWATTBAT/design_data/lvs/WILKINSON_LVS.sch	agree	agree	agree	18	0	
+ihp-to-july2025/mWATTBAT/design_data/lvs/mWATTBAT_LVS.sch	agree	agree	agree	131	0	
+ihp-to-july2025/mWATTBAT/design_data/xschem/BALUN_MULT_10GSE_50GD.sch	disagree	disagree	agree	59	0	
+ihp-to-july2025/mWATTBAT/design_data/xschem/BALUN_MULT_10GSE_50GD_TB.sch	disagree	disagree	agree	35	0	
+ihp-to-july2025/mWATTBAT/design_data/xschem/IFAMP.sch	agree	agree	agree	184	0	
+ihp-to-july2025/mWATTBAT/design_data/xschem/IFAMP_STAB_NGSPICE.sch	disagree	refused	refused			error: Instance x1: symbol /foss/designs/mWATTBAT/design_data/xschem/IFAMP.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/i
+ihp-to-july2025/mWATTBAT/design_data/xschem/IFAMP_TB.sch	disagree	disagree	agree	51	0	
+ihp-to-july2025/mWATTBAT/design_data/xschem/MIXER+IFAMP_TB.sch	disagree	disagree	agree	75	0	
+ihp-to-july2025/mWATTBAT/design_data/xschem/MIXER.sch	agree	agree	agree	89	0	
+ihp-to-july2025/mWATTBAT/design_data/xschem/MIXER_TB.sch	disagree	disagree	agree	32	0	
+ihp-to-july2025/mWATTBAT/design_data/xschem/MULT_50GD_150GD.sch	disagree	disagree	disagree	69	10	
+ihp-to-july2025/mWATTBAT/design_data/xschem/MULT_50GD_150GD_TB.sch	disagree	disagree	agree	36	0	
+ihp-to-july2025/mWATTBAT/design_data/xschem/RFAMP_150GD.sch	agree	agree	disagree	73	5	
+ihp-to-july2025/mWATTBAT/design_data/xschem/RFAMP_150GD_TB.sch	disagree	disagree	agree	44	0	
+ihp-to-july2025/mWATTBAT/design_data/xschem/RFAMP_150GD_TBNOISE.sch	disagree	disagree	agree	52	0	
+ihp-to-july2025/mWATTBAT/design_data/xschem/RFAMP_50GD.sch	agree	agree	agree	75	0	
+ihp-to-july2025/mWATTBAT/design_data/xschem/RFAMP_50GD_TB.sch	disagree	disagree	agree	46	0	
+ihp-to-july2025/mWATTBAT/design_data/xschem/RXAMP_150GD.sch	disagree	disagree	agree	73	0	
+ihp-to-july2025/mWATTBAT/design_data/xschem/TRX.sch	agree	agree	agree	18	0	
+ihp-to-july2025/mWATTBAT/design_data/xschem/TX+LO_TB.sch	disagree	disagree	agree	111	0	
+ihp-to-july2025/mWATTBAT/design_data/xschem/TXAMP_150GD.sch	disagree	disagree	agree	73	0	
+ihp-to-july2025/mWATTBAT/design_data/xschem/WILKINSON.sch	agree	agree	agree	18	0	
+ihp-to-july2025/mWATTBAT/design_data/xschem/WILKINSON_TB.sch	agree	agree	agree	18	0	
+ihp-to-july2025/mWATTBAT/design_data/xschem/mWATTBAT.sch	agree	agree	agree	154	0	
+ihp-to-may2024/AnalogLDO_exampleDesign/design_data/klayout/netlist/LDO.sch	agree	agree	agree	80	0	
+ihp-to-may2024/AnalogLDO_exampleDesign/design_data/klayout/netlist/LDO_without_cc.sch	agree	agree	agree	48	0	
+ihp-to-may2024/AnalogLDO_exampleDesign/design_data/klayout/netlist/OTA.sch	agree	agree	agree	44	0	
+ihp-to-may2024/AnalogLDO_exampleDesign/design_data/klayout/netlist/pass_transistor_test_v2.sch	disagree	disagree	agree	8	0	
+ihp-to-may2024/AnalogLDO_exampleDesign/design_data/klayout/netlist/rdiv.sch	agree	agree	agree	7	0	
+ihp-to-may2024/AnalogLDO_exampleDesign/design_data/klayout/netlist/rdiv_notsep.sch	disagree	disagree	agree	7	0	
+ihp-to-may2024/AnalogLDO_exampleDesign/design_data/klayout/netlist/rdiv_sep.sch	agree	agree	agree	35	0	
+ihp-to-may2024/AnalogLDO_exampleDesign/design_data/klayout/netlist/rdiv_v2.sch	agree	agree	agree	4	0	
+ihp-to-may2024/AnalogLDO_exampleDesign/design_data/xschem/LDO/ldo_ihp_v3_tb_closeloop.sch	agree	refused	refused			error: Instance x1: symbol /home/ac3e/Documents/ihp_design/xschem/LDO/ldo_v3.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources
+ihp-to-may2024/AnalogLDO_exampleDesign/design_data/xschem/LDO/ldo_ihp_v3_tb_openloop.sch	disagree	refused	refused			error: Instance x1: symbol /home/ac3e/Documents/ihp_design/xschem/OTA/ihp_ota_v3.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sou
+ihp-to-may2024/AnalogLDO_exampleDesign/design_data/xschem/LDO/ldo_v3.sch	agree	refused	refused			error: Instance x1: symbol /home/ac3e/Documents/ihp_design/xschem/OTA/ihp_ota_v3.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sou
+ihp-to-may2024/AnalogLDO_exampleDesign/design_data/xschem/OTA/ihp_ota_v3.sch	agree	agree	agree	44	0	
+ihp-to-may2024/AnalogLDO_exampleDesign/design_data/xschem/OTA/ota_ihp_v3_tb_openloop.sch	disagree	refused	refused			error: Instance x1: symbol /home/ac3e/Documents/ihp_design/xschem/OTA/ihp_ota_v3.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sou
+ihp-to-may2024/AnalogLDO_exampleDesign/val/xschem_simulations/LDO/ldo_ihp_v3_tb_closeloop.sch	agree	refused	refused			error: Instance x1: symbol /home/ac3e/Documents/ihp_design/xschem/LDO/ldo_v3.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources
+ihp-to-may2024/AnalogLDO_exampleDesign/val/xschem_simulations/LDO/ldo_ihp_v3_tb_openloop.sch	disagree	refused	refused			error: Instance x1: symbol /home/ac3e/Documents/ihp_design/xschem/OTA/ihp_ota_v3.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sou
+ihp-to-may2024/AnalogLDO_exampleDesign/val/xschem_simulations/Monte Carlo/mc_ldo_ihp_v3_tb_closeloop.sch	agree	refused	refused			error: Instance x1: symbol /home/ac3e/Documents/ihp_design/v3/LDO/ldo_v3.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp
+ihp-to-may2024/AnalogLDO_exampleDesign/val/xschem_simulations/Monte Carlo/mc_ldo_ihp_v3_tb_openloop.sch	disagree	refused	refused			error: Instance x1: symbol /home/ac3e/Documents/ihp_design/v3/OTA/ihp_ota_v3.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources
+ihp-to-may2024/AnalogLDO_exampleDesign/val/xschem_simulations/OTA/ota_ihp_v3_tb_openloop.sch	disagree	refused	refused			error: Instance x1: symbol /home/ac3e/Documents/ihp_design/xschem/OTA/ihp_ota_v3.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sou
+ihp-to-may2024/ts_pr_May2024/design_data/xschem/OPEN_TEST.sch	agree	agree	agree	128	0	
+ihp-to-may2024/ts_pr_May2024/design_data/xschem/nmos1.sch	disagree	agree	agree	82	0	
+ihp-to-may2024/ts_pr_May2024/design_data/xschem/nmos128.sch	disagree	agree	agree	79	0	
+ihp-to-may2024/ts_pr_May2024/design_data/xschem/nmos16.sch	disagree	agree	agree	79	0	
+ihp-to-may2024/ts_pr_May2024/design_data/xschem/nmos2.sch	disagree	agree	agree	82	0	
+ihp-to-may2024/ts_pr_May2024/design_data/xschem/nmos32.sch	agree	agree	agree	50	0	
+ihp-to-may2024/ts_pr_May2024/design_data/xschem/nmos4.sch	disagree	agree	agree	79	0	
+ihp-to-may2024/ts_pr_May2024/design_data/xschem/nmos64.sch	agree	agree	agree	50	0	
+ihp-to-may2024/ts_pr_May2024/design_data/xschem/nmos8.sch	disagree	agree	agree	79	0	
+ihp-to-may2024/ts_pr_May2024/design_data/xschem/pmos1.sch	disagree	agree	agree	53	0	
+ihp-to-may2024/ts_pr_May2024/design_data/xschem/pmos128.sch	agree	agree	agree	50	0	
+ihp-to-may2024/ts_pr_May2024/design_data/xschem/pmos16.sch	agree	agree	agree	50	0	
+ihp-to-may2024/ts_pr_May2024/design_data/xschem/pmos2.sch	disagree	agree	agree	53	0	
+ihp-to-may2024/ts_pr_May2024/design_data/xschem/pmos32.sch	disagree	disagree	agree	12	0	
+ihp-to-may2024/ts_pr_May2024/design_data/xschem/pmos4.sch	agree	agree	agree	50	0	
+ihp-to-may2024/ts_pr_May2024/design_data/xschem/pmos64.sch	disagree	disagree	agree	12	0	
+ihp-to-may2024/ts_pr_May2024/design_data/xschem/pmos8.sch	agree	agree	agree	50	0	
+ihp-to-may2024/ts_pr_May2024/design_data/xschem/top_sim.sch	disagree	disagree	agree	14	0	
+ihp-to-nov2024/AC3E_USM_TDBUCK/design_data/xschem/BUFFHV/BUFFHV_vto1p1.sch	disagree	disagree	agree	74	0	
+ihp-to-nov2024/AC3E_USM_TDBUCK/design_data/xschem/BUFFHV/tb_BUFFHV_vto1p1.sch	disagree	disagree	agree	24	0	
+ihp-to-nov2024/AC3E_USM_TDBUCK/design_data/xschem/BUFFLV/BUFFLV_vto1p1.sch	nopins	refused	refused			error: Instance x7: symbol sg13g2_stdcells/sg13g2_buf_4.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-nov2024/AC3E_
+ihp-to-nov2024/AC3E_USM_TDBUCK/design_data/xschem/BUFFLV/tb_BUFFLV_vto1p1.sch	disagree	disagree	agree	24	0	
+ihp-to-nov2024/AC3E_USM_TDBUCK/design_data/xschem/DCDCBuck/DCDCBuck_vto1p1.sch	agree	agree	agree	13	0	
+ihp-to-nov2024/AC3E_USM_TDBUCK/design_data/xschem/DCDCBuck/tb_DCDCBuck_vto1p1.sch	disagree	disagree	agree	37	0	
+ihp-to-nov2024/AC3E_USM_TDBUCK/design_data/xschem/Digital_Block/DB.sch	disagree	refused	refused			error: Instance x8: symbol sg13g2_stdcells/sg13g2_mux2_2.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-nov2024/AC3E
+ihp-to-nov2024/AC3E_USM_TDBUCK/design_data/xschem/Digital_Block/DB_mux.sch	disagree	refused	refused			error: Instance x8: symbol sg13g2_stdcells/sg13g2_mux2_2.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-nov2024/AC3E
+ihp-to-nov2024/AC3E_USM_TDBUCK/design_data/xschem/Digital_Block/DB_sim.sch	agree	agree	agree	19	0	
+ihp-to-nov2024/AC3E_USM_TDBUCK/design_data/xschem/Digital_Block/sim_DB.sch	disagree	refused	refused			error: Instance x8: symbol sg13g2_stdcells/sg13g2_mux2_2.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-nov2024/AC3E
+ihp-to-nov2024/AC3E_USM_TDBUCK/design_data/xschem/Digital_Block_old/DB.sch	agree	agree	agree	19	0	
+ihp-to-nov2024/AC3E_USM_TDBUCK/design_data/xschem/GD/GD_vto1p1.sch	agree	agree	agree	50	0	
+ihp-to-nov2024/AC3E_USM_TDBUCK/design_data/xschem/GD/GD_vto2p1.sch	agree	agree	agree	50	0	
+ihp-to-nov2024/AC3E_USM_TDBUCK/design_data/xschem/GD/tb_GD_vto1v1.sch	disagree	disagree	agree	74	0	
+ihp-to-nov2024/AC3E_USM_TDBUCK/design_data/xschem/LSHL/LSHL_vto1p1.sch	agree	refused	refused			error: Instance x7: symbol sg13g2_stdcells/sg13g2_buf_4.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-nov2024/AC3E_
+ihp-to-nov2024/AC3E_USM_TDBUCK/design_data/xschem/LSHL/tb_LSHL_vto1p1.sch	disagree	disagree	agree	28	0	
+ihp-to-nov2024/AC3E_USM_TDBUCK/design_data/xschem/NOL/NOL2DT_vto1p1.sch	disagree	refused	refused			error: Instance x5: symbol sg13g2_stdcells/sg13g2_inv_1.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-nov2024/AC3E_
+ihp-to-nov2024/AC3E_USM_TDBUCK/design_data/xschem/NOL/NOL_vto1p1.sch	disagree	refused	refused			error: Instance x5: symbol sg13g2_stdcells/sg13g2_inv_1.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-nov2024/AC3E_
+ihp-to-nov2024/AC3E_USM_TDBUCK/design_data/xschem/NOL/tb_NOL2DT_vto1p1.sch	disagree	disagree	agree	32	0	
+ihp-to-nov2024/AC3E_USM_TDBUCK/design_data/xschem/NOL/tb_NOL_vto1p1.sch	disagree	disagree	agree	30	0	
+ihp-to-nov2024/AC3E_USM_TDBUCK/design_data/xschem/PD/PD_vto1p1.sch	agree	refused	refused			error: Instance x3: symbol sg13g2_stdcells/sg13g2_nor2_1.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-nov2024/AC3E
+ihp-to-nov2024/AC3E_USM_TDBUCK/design_data/xschem/PD/tb_PD_vto1p1.sch	disagree	disagree	agree	33	0	
+ihp-to-nov2024/AC3E_USM_TDBUCK/design_data/xschem/SPG/SPG_vto1p1.sch	agree	refused	refused			error: Instance x1: symbol sg13g2_stdcells/sg13g2_inv_1.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-nov2024/AC3E_
+ihp-to-nov2024/AC3E_USM_TDBUCK/design_data/xschem/SPG/tb_SPG_vto1p1.sch	disagree	disagree	agree	22	0	
+ihp-to-nov2024/AC3E_USM_TDBUCK/design_data/xschem/circuit.sch	nopins	nopins	nopins			
+ihp-to-nov2024/AC3E_USM_TDBUCK/design_data/xschem/circuit_tb.sch	nopins	nopins	nopins			
+ihp-to-nov2024/AC3E_USM_TDBUCK/design_data/xschem/large_delay/large_delay_vto1p1.sch	agree	refused	refused			error: Instance x1[0:4]: symbol sg13g2_stdcells/sg13g2_dlygate4sd3_1.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-
+ihp-to-nov2024/AC3E_USM_TDBUCK/design_data/xschem/large_delay/tb_largedelay_vto1p1.sch	disagree	disagree	agree	24	0	
+ihp-to-nov2024/AC3E_USM_TDBUCK/design_data/xschem/top/TB_Top.sch	disagree	disagree	agree	87	0	
+ihp-to-nov2024/AC3E_USM_TDBUCK/design_data/xschem/top/top.sch	disagree	refused	refused			error: Instance x11: symbol /workspaces/usm-vlsi-tools/shared_xserver/TORepo_IHPNov2024_TDBuck/design_data/xschem/VCO/VCO.sym not found (XSCHEM_LIBRARY_PATH /ho
+ihp-to-nov2024/BG/design_data/xschem/OTA/OTA33.sch	disagree	refused	refused			error: Instance x12 (symbol tcleval([xschem get current_dirname]/OTA33_BiAS.sym)): symbol reference is a Tcl expression, which only Xschem can evaluate
+ihp-to-nov2024/BG/design_data/xschem/OTA/OTA33_BiAS.sch	disagree	disagree	disagree	59	5	
+ihp-to-nov2024/BG/design_data/xschem/OTA/OTA33_no_mim.sch	disagree	refused	refused			error: Instance x12 (symbol tcleval([xschem get current_dirname]/OTA33_BiAS.sym)): symbol reference is a Tcl expression, which only Xschem can evaluate
+ihp-to-nov2024/BG/design_data/xschem/OTA/OTA33_test_xyce.sch	disagree	refused	refused			error: Instance x7 (symbol tcleval(tcleval([xschem get current_dirname]/OTA33.sym))): symbol reference is a Tcl expression, which only Xschem can evaluate
+ihp-to-nov2024/BG/design_data/xschem/OTA/OTA33_test_xyce_no_mim.sch	disagree	refused	refused			error: Instance x7 (symbol tcleval(tcleval([xschem get current_dirname]/OTA33.sym))): symbol reference is a Tcl expression, which only Xschem can evaluate
+ihp-to-nov2024/BG/design_data/xschem/cdl/test_circ_complett_NOio_07.sch	disagree	refused	refused			error: Instance x1 (symbol tcleval(tcleval([xschem get current_dirname]/OTA3C.sym))): symbol reference is a Tcl expression, which only Xschem can evaluate
+ihp-to-nov2024/BG/design_data/xschem/cdl/test_circ_complett_io_06.sch	disagree	refused	refused			error: Instance x1 (symbol tcleval(tcleval([xschem get current_dirname]/OTA3C.sym))): symbol reference is a Tcl expression, which only Xschem can evaluate
+ihp-to-nov2024/BG/design_data/xschem/cdl/test_only_io.sch	agree	refused	refused			error: Instance x6 (symbol tcleval([xschem get current_dirname]/io_ana.sym)): symbol reference is a Tcl expression, which only Xschem can evaluate
+ihp-to-nov2024/BG/design_data/xschem/simulations/BG06_mc_print_raw.sch	disagree	refused	refused			error: Instance x1 (symbol tcleval(tcleval([xschem get current_dirname]/OTA3C.sym))): symbol reference is a Tcl expression, which only Xschem can evaluate
+ihp-to-nov2024/BG/design_data/xschem/simulations/BG12_print_raw.sch	disagree	refused	refused			error: Instance x1 (symbol tcleval(tcleval([xschem get current_dirname]/OTA3C.sym))): symbol reference is a Tcl expression, which only Xschem can evaluate
+ihp-to-nov2024/BG/design_data/xschem/simulations/BG16_rppd_raw.sch	disagree	refused	refused			error: Instance x1 (symbol tcleval(tcleval([xschem get current_dirname]/OTA3C.sym))): symbol reference is a Tcl expression, which only Xschem can evaluate
+ihp-to-nov2024/BG/design_data/xschem/simulations/BG18_rppd_io.sch	disagree	refused	refused			error: Instance x1 (symbol tcleval(tcleval([xschem get current_dirname]/OTA3C.sym))): symbol reference is a Tcl expression, which only Xschem can evaluate
+ihp-to-nov2024/BG/design_data/xschem/simulations/OTA33.sch	disagree	refused	refused			error: Instance x12 (symbol tcleval([xschem get current_dirname]/OTA33_BiAS.sym)): symbol reference is a Tcl expression, which only Xschem can evaluate
+ihp-to-nov2024/BG/design_data/xschem/simulations/OTA33_BiAS.sch	disagree	disagree	disagree	59	5	
+ihp-to-nov2024/BG/design_data/xschem/simulations/OTA3C.sch	disagree	refused	refused			error: Instance x12 (symbol tcleval([xschem get current_dirname]/OTA33_BiAS.sym)): symbol reference is a Tcl expression, which only Xschem can evaluate
+ihp-to-nov2024/BG/design_data/xschem/simulations/dc_pnpMPA.sch	disagree	disagree	agree	15	0	
+ihp-to-nov2024/BG/design_data/xschem/simulations/dc_pnpMPA_print_raw.sch	disagree	disagree	agree	15	0	
+ihp-to-nov2024/BG/design_data/xschem/simulations/regulator_50mA_io.sch	disagree	refused	refused			error: Instance x2 (symbol tcleval([xschem get current_dirname]/io_pwr.sym)): symbol reference is a Tcl expression, which only Xschem can evaluate
+ihp-to-nov2024/BG/design_data/xschem/simulations/regulator_50mA_io_02.sch	disagree	refused	refused			error: Instance x2 (symbol tcleval([xschem get current_dirname]/io_pwr.sym)): symbol reference is a Tcl expression, which only Xschem can evaluate
+ihp-to-nov2024/BG/design_data/xschem/symbol/ammeter_lvs.sch	disagree	disagree	refused			error: Device pins at (300, -400) touch without a wire but are on nets minus and plus: a short Xschem also reports; move a pin or a label
+ihp-to-nov2024/CHIPCHILE_CANELOS24_WorkshopTO/design_data/xschem/multiplexer/multiplexer.sch	agree	agree	agree	75	0	
+ihp-to-nov2024/CHIPCHILE_CANELOS24_WorkshopTO/design_data/xschem/multiplexer/multiplexer_mixed_decoder_tb.sch	disagree	disagree	agree	201	0	
+ihp-to-nov2024/CHIPCHILE_CANELOS24_WorkshopTO/design_data/xschem/multiplexer/multiplexer_mixed_tb.sch	disagree	disagree	agree	203	0	
+ihp-to-nov2024/CHIPCHILE_CANELOS24_WorkshopTO/design_data/xschem/multiplexer/multiplexer_tb.sch	disagree	disagree	agree	159	0	
+ihp-to-nov2024/CHIPCHILE_CANELOS24_WorkshopTO/design_data/xschem/multiplexer/transmission_gate.sch	agree	agree	agree	18	0	
+ihp-to-nov2024/CHIPCHILE_CANELOS24_WorkshopTO/design_data/xschem/tgate/dc_lv_nmos.sch	agree	agree	agree	14	0	
+ihp-to-nov2024/CHIPCHILE_CANELOS24_WorkshopTO/design_data/xschem/tgate/dc_lv_pmos.sch	agree	agree	agree	14	0	
+ihp-to-nov2024/CHIPCHILE_CANELOS24_WorkshopTO/design_data/xschem/tgate/transmission_gate.sch	agree	agree	agree	18	0	
+ihp-to-nov2024/CHIPCHILE_CANELOS24_WorkshopTO/design_data/xschem/tgate/transmission_gate_tb.sch	disagree	disagree	agree	36	0	
+ihp-to-nov2024/CHIPCHILE_CANELOS24_WorkshopTO/design_data/xschem/tgate/transmission_gate_tb_Bandwidth.sch	agree	agree	agree	30	0	
+ihp-to-nov2024/CHIPCHILE_CANELOS24_WorkshopTO/design_data/xschem/tgate/transmission_gate_tb_Cinject.sch	disagree	disagree	agree	33	0	
+ihp-to-nov2024/CHIPCHILE_CANELOS24_WorkshopTO/design_data/xschem/tgate/transmission_gate_tb_Ileak.sch	agree	agree	agree	55	0	
+ihp-to-nov2024/CHIPCHILE_CANELOS24_WorkshopTO/design_data/xschem/tgate/transmission_gate_tb_Ileak_temp.sch	agree	agree	agree	55	0	
+ihp-to-nov2024/CHIPCHILE_CANELOS24_WorkshopTO/design_data/xschem/tgate/transmission_gate_tb_Iload.sch	agree	agree	agree	52	0	
+ihp-to-nov2024/CHIPCHILE_CANELOS24_WorkshopTO/design_data/xschem/tgate/transmission_gate_tb_Iload_neg.sch	agree	agree	agree	50	0	
+ihp-to-nov2024/CHIPCHILE_CANELOS24_WorkshopTO/design_data/xschem/tgate/transmission_gate_tb_Iload_pos.sch	agree	agree	agree	50	0	
+ihp-to-nov2024/CHIPCHILE_CANELOS24_WorkshopTO/design_data/xschem/tgate/transmission_gate_tb_Off-Isolation.sch	agree	agree	agree	30	0	
+ihp-to-nov2024/CHIPCHILE_CANELOS24_WorkshopTO/design_data/xschem/tgate/transmission_gate_tb_On-Off-time.sch	disagree	disagree	agree	36	0	
+ihp-to-nov2024/CHIPCHILE_CANELOS24_WorkshopTO/design_data/xschem/tgate/transmission_gate_tb_PSRR.sch	agree	agree	agree	31	0	
+ihp-to-nov2024/CHIPCHILE_CANELOS24_WorkshopTO/design_data/xschem/tgate/transmission_gate_tb_RON)tem.sch	agree	agree	agree	50	0	
+ihp-to-nov2024/CHIPCHILE_CANELOS24_WorkshopTO/design_data/xschem/tgate/transmission_gate_tb_RON.sch	agree	agree	agree	50	0	
+ihp-to-nov2024/CHIPCHILE_CANELOS24_WorkshopTO/design_data/xschem/tgate/transmission_gate_tb_RON_temp.sch	agree	agree	agree	50	0	
+ihp-to-nov2024/CHIPCHILE_CANELOS24_WorkshopTO/design_data/xschem/tgate/transmission_gate_tb_disto.sch	disagree	disagree	agree	33	0	
+ihp-to-nov2024/CHIPCHILE_CANELOS24_WorkshopTO/design_data/xschem/tgate/transmission_gate_tb_noise.sch	disagree	agree	agree	33	0	
+ihp-to-nov2024/CryoChip/design_data/xschem/CryoChip.sch	agree	agree	agree	196	0	
+ihp-to-nov2024/Differntial_Amp/design_data/xschem/ota-5t_tb-ac.sch	disagree	refused	refused			error: Instance x1: symbol /home/aidas93/Downloads/TO_Nov2024-main/Differntial_Amp/design_data/xschem/ota.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ih
+ihp-to-nov2024/Differntial_Amp/design_data/xschem/ota-5t_tb-ac2.sch	disagree	refused	refused			error: Instance x1: symbol /home/aidas93/Tape out/ota.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-nov2024/Differn
+ihp-to-nov2024/Differntial_Amp/design_data/xschem/ota-5t_tb-cmrr.sch	agree	refused	refused			error: Instance x1: symbol /home/aidas93/Downloads/TO_Nov2024-main/Differntial_Amp/design_data/xschem/ota.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ih
+ihp-to-nov2024/Differntial_Amp/design_data/xschem/ota-5t_tb-tran.sch	disagree	refused	refused			error: Instance x1: symbol /home/aidas93/Downloads/TO_Nov2024-main/Differntial_Amp/design_data/xschem/ota.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ih
+ihp-to-nov2024/Differntial_Amp/design_data/xschem/ota.sch	disagree	agree	agree	158	0	
+ihp-to-nov2024/ExampleDesign/design_data/qucs-s/circuit.sch	nopins	nopins	nopins			
+ihp-to-nov2024/ExampleDesign/design_data/xschem/circuit.sch	nopins	nopins	nopins			
+ihp-to-nov2024/ExampleDesign/design_data/xschem/circuit_tb.sch	nopins	nopins	nopins			
+ihp-to-nov2024/sg13g2_io_testchip/design_data/xschem/circuit.sch	nopins	nopins	nopins			
+ihp-to-nov2024/sg13g2_io_testchip/design_data/xschem/circuit_tb.sch	nopins	nopins	nopins			
+ihp-to-sep2025/CSA/design_data/qucs-s/circuit.sch	nopins	nopins	nopins			
+ihp-to-sep2025/CSA/design_data/xschem/circuit.sch	nopins	nopins	nopins			
+ihp-to-sep2025/CSA/design_data/xschem/circuit_tb.sch	nopins	nopins	nopins			
+ihp-to-sep2025/FLDO/design_data/cace/templates/biasgen_tran.sch	disagree	disagree	agree	27	0	
+ihp-to-sep2025/FLDO/design_data/cace/templates/ldo_1v2_op.sch	disagree	disagree	agree	36	0	
+ihp-to-sep2025/FLDO/design_data/cace/templates/ldo_1v2_tran.sch	disagree	disagree	agree	36	0	
+ihp-to-sep2025/FLDO/design_data/cace/templates/ldo_binary_op.sch	disagree	disagree	agree	54	0	
+ihp-to-sep2025/FLDO/design_data/cace/templates/shifter_tran.sch	disagree	disagree	agree	25	0	
+ihp-to-sep2025/FLDO/design_data/xschem/FMD_QNC_FLDO.sch	disagree	disagree	agree	154	0	
+ihp-to-sep2025/FLDO/design_data/xschem/biasgen.sch	disagree	agree	agree	73	0	
+ihp-to-sep2025/FLDO/design_data/xschem/biasgen_tb.sch	disagree	disagree	agree	27	0	
+ihp-to-sep2025/FLDO/design_data/xschem/biasgen_tb_dc.sch	disagree	disagree	agree	27	0	
+ihp-to-sep2025/FLDO/design_data/xschem/ldo_1v2.sch	disagree	disagree	agree	56	0	
+ihp-to-sep2025/FLDO/design_data/xschem/ldo_1v2_tb.sch	disagree	disagree	agree	35	0	
+ihp-to-sep2025/FLDO/design_data/xschem/ldo_1v2_tb_psrr.sch	disagree	disagree	agree	35	0	
+ihp-to-sep2025/FLDO/design_data/xschem/ldo_binary.sch	disagree	disagree	agree	88	0	
+ihp-to-sep2025/FLDO/design_data/xschem/ldo_binary_tb.sch	disagree	disagree	agree	85	0	
+ihp-to-sep2025/FLDO/design_data/xschem/ldo_binary_top.sch	disagree	disagree	agree	67	0	
+ihp-to-sep2025/FLDO/design_data/xschem/ldo_binary_top_tb.sch	disagree	disagree	agree	38	0	
+ihp-to-sep2025/FLDO/design_data/xschem/ldo_binary_top_tb_rcx.sch	disagree	disagree	agree	38	0	
+ihp-to-sep2025/FLDO/design_data/xschem/ldo_control.sch	disagree	refused	refused			error: Instance x2: symbol sg13g2_stdcells/sg13g2_nand2_1.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-sep2025/FLD
+ihp-to-sep2025/FLDO/design_data/xschem/ldo_ota.sch	disagree	disagree	agree	51	0	
+ihp-to-sep2025/FLDO/design_data/xschem/lfsr4.sch	agree	refused	refused			error: Instance x1: symbol sg13g2_stdcells/sg13g2_xnor2_1.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-sep2025/FLD
+ihp-to-sep2025/FLDO/design_data/xschem/reshigh_chain.sch	agree	agree	agree	4	0	
+ihp-to-sep2025/FLDO/design_data/xschem/resistors-binary.sch	disagree	disagree	agree	81	0	
+ihp-to-sep2025/FLDO/design_data/xschem/resistors.sch	disagree	disagree	agree	93	0	
+ihp-to-sep2025/FLDO/design_data/xschem/shifter.sch	disagree	agree	agree	40	0	
+ihp-to-sep2025/FLDO/design_data/xschem/shifter_down_invert.sch	disagree	agree	agree	12	0	
+ihp-to-sep2025/FLDO/design_data/xschem/shifter_down_invert_tb.sch	disagree	disagree	agree	11	0	
+ihp-to-sep2025/FLDO/design_data/xschem/shifter_tb.sch	disagree	disagree	agree	25	0	
+ihp-to-sep2025/FLDO/design_data/xschem/spi_register.sch	agree	refused	refused			error: Instance xshift[3..0]: symbol sg13g2_stdcells/sg13g2_dfrbp_1.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-s
+ihp-to-sep2025/FLDO/design_data/xschem/spi_register_tb.sch	disagree	disagree	agree	34	0	
+ihp-to-sep2025/MissMatch/design_data/qucs-s/circuit.sch	nopins	nopins	nopins			
+ihp-to-sep2025/MissMatch/design_data/xschem/circuit.sch	nopins	nopins	nopins			
+ihp-to-sep2025/MissMatch/design_data/xschem/circuit_tb.sch	nopins	nopins	nopins			
+ihp-to-sep2025/OpenTestChip/design_data/qucs-s/circuit.sch	nopins	nopins	nopins			
+ihp-to-sep2025/OpenTestChip/design_data/xschem/circuit.sch	nopins	nopins	nopins			
+ihp-to-sep2025/OpenTestChip/design_data/xschem/circuit_tb.sch	nopins	nopins	nopins			
+ihp-to-sep2025/UWBPulseGenerator/design_data/xschem/buffer_inter.sch	agree	agree	agree	36	0	
+ihp-to-sep2025/UWBPulseGenerator/design_data/xschem/inverter_pseudo.sch	agree	agree	agree	21	0	
+ihp-to-sep2025/UWBPulseGenerator/design_data/xschem/phaseDetector.sch	agree	agree	agree	37	0	
+ihp-to-sep2025/UWBPulseGenerator/design_data/xschem/track_hold.sch	agree	agree	agree	47	0	
+ihp-to-sep2025/UWBPulseGenerator/design_data/xschem/uwbPG.sch	disagree	refused	refused			error: Instance x14: symbol /foss/designs/reklayoutgeradordepulso/phaseDetector.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sour
+ihp-to-sep2025/trident_test_structures/design_data/xschem/IOPadAnalog/IOPadAnalog_tb_overcurrent.sch	disagree	disagree	agree	26	0	
+ihp-to-sep2025/trident_test_structures/design_data/xschem/IOPadAnalog/IOPadAnalog_tb_tran_overvoltage.sch	disagree	disagree	agree	24	0	
+ihp-to-sep2025/trident_test_structures/design_data/xschem/IOPadAnalog/sg13g2_IOPadAnalog_tb_leakage.sch	disagree	disagree	agree	24	0	
+ihp-to-sep2025/trident_test_structures/design_data/xschem/IOPadAnalog/sg13g2_IOPadAnalog_tb_tran_HBD.sch	disagree	disagree	agree	25	0	
+ihp-to-sep2025/trident_test_structures/design_data/xschem/IOPadAnalogGuardLayer/IOPadAnalogGuardLayer.sch	disagree	disagree	agree	34	0	
+ihp-to-sep2025/trident_test_structures/design_data/xschem/IOPadAnalogGuardLayer/IOPadAnalogGuardLayer_tb_overcurrent.sch	disagree	disagree	agree	35	0	
+ihp-to-sep2025/trident_test_structures/design_data/xschem/IOPadAnalogGuardLayer/IOPadAnalogGuardLayer_tb_tran_HBD.sch	disagree	disagree	agree	29	0	
+ihp-to-sep2025/trident_test_structures/design_data/xschem/IOPadAnalogGuardLayer/clamps_guard_layer_x1.sch	disagree	agree	agree	28	0	
+ihp-to-sep2025/trident_test_structures/design_data/xschem/IOPadAnalogGuardLayer/clamps_guard_layer_x2.sch	disagree	agree	agree	36	0	
+ihp-to-sep2025/trident_test_structures/design_data/xschem/IOPadAnalogGuardLayer/clamps_guard_layer_x2_what.sch	disagree	agree	agree	28	0	
+ihp-to-sep2025/trident_test_structures/design_data/xschem/IOPadAnalogGuardLayer/first_stage_diodes_4kv_guard_layer.sch	agree	refused	refused			error: Instance D2: symbol /run/host/mainData/cernbox/PhD/TO_Sep2025/trident_test_structures/design_data/xschem/idiodes/idiodevss_4kv.sym not found (XSCHEM_LIBR
+ihp-to-sep2025/trident_test_structures/design_data/xschem/IOPadAnalogGuardLayer/first_stage_diodes_8kv_guard_layer.sch	agree	refused	refused			error: Instance D2: symbol /run/host/mainData/cernbox/PhD/TO_Sep2025/trident_test_structures/design_data/xschem/idiodes/idiodevss_4kv.sym not found (XSCHEM_LIBR
+ihp-to-sep2025/trident_test_structures/design_data/xschem/IOPadAnalogGuardLayer/guard_vdd_first_stage_esd.sch	disagree	disagree	disagree	18	8	
+ihp-to-sep2025/trident_test_structures/design_data/xschem/IOPadAnalogGuardLayer/guard_vss_first_stage_esd.sch	disagree	agree	agree	17	0	
+ihp-to-sep2025/trident_test_structures/design_data/xschem/IOPadAnalogGuardLayer/pad_guard_to_vdd_first_stage_esd.sch	disagree	disagree	disagree	19	8	
+ihp-to-sep2025/trident_test_structures/design_data/xschem/IOPadAnalogGuardLayer/pad_guard_to_vss_first_stage_esd.sch	disagree	refused	refused			error: Instance D1: symbol /run/host/mainData/cernbox/PhD/TO_Sep2025/trident_test_structures/design_data/xschem/idiodes/idiodevss_4kv.sym not found (XSCHEM_LIBR
+ihp-to-sep2025/trident_test_structures/design_data/xschem/IOPadAnalogGuardLayer/secondary_protection_guard_layer.sch	disagree	disagree	disagree	18	5	
+ihp-to-sep2025/trident_test_structures/design_data/xschem/IOPadAnalogGuardLayer/secondary_protection_low_vt_guard_layer.sch	disagree	agree	agree	39	0	
+ihp-to-sep2025/trident_test_structures/design_data/xschem/IOPadAnalogGuardLayerSense/IOPadAnalogGuardLayerSense.sch	disagree	disagree	agree	34	0	
+ihp-to-sep2025/trident_test_structures/design_data/xschem/IOPadAnalogGuardLayerSense/IOPadAnalogGuardLayer_tb_overcurrent.sch	disagree	disagree	agree	35	0	
+ihp-to-sep2025/trident_test_structures/design_data/xschem/IOPadAnalogGuardLayerSense/IOPadAnalogGuardLayer_tb_tran_HBD.sch	disagree	disagree	agree	29	0	
+ihp-to-sep2025/trident_test_structures/design_data/xschem/IOPadAnalogGuardLayerSense/guard_vdd_first_stage_esd.sch	disagree	disagree	disagree	18	8	
+ihp-to-sep2025/trident_test_structures/design_data/xschem/IOPadAnalogGuardLayerSense/guard_vss_first_stage_esd.sch	disagree	agree	agree	17	0	
+ihp-to-sep2025/trident_test_structures/design_data/xschem/IOPadAnalogGuardLayerSense/pad_guard_to_vdd_first_stage_esd.sch	disagree	disagree	disagree	19	8	
+ihp-to-sep2025/trident_test_structures/design_data/xschem/IOPadAnalogGuardLayerSense/pad_guard_to_vdd_first_stage_esd_sense.sch	disagree	agree	agree	19	0	
+ihp-to-sep2025/trident_test_structures/design_data/xschem/IOPadAnalogGuardLayerSense/pad_guard_to_vss_first_stage_esd_sense.sch	disagree	agree	agree	16	0	
+ihp-to-sep2025/trident_test_structures/design_data/xschem/IOPadAnalogGuardLayerSense/secondary_protection_guard_layer_sense.sch	disagree	agree	agree	52	0	
+ihp-to-sep2025/trident_test_structures/design_data/xschem/IOPadAnalog_submodules/DCP_DCN_diodes.sch	agree	agree	agree	9	0	
+ihp-to-sep2025/trident_test_structures/design_data/xschem/IOPadAnalog_submodules/DCP_DCN_diodes_tb.sch	disagree	disagree	agree	24	0	
+ihp-to-sep2025/trident_test_structures/design_data/xschem/IOPadAnalog_submodules/clamps.sch	agree	refused	refused			error: Instance x1: symbol /run/host/mainData/cernbox/PhD/TO_Sep2025/trident_test_structures/design_data/xschem/IOPadAnalog_submodules/sg13g2_Clamp_N20N0D.sym n
+ihp-to-sep2025/trident_test_structures/design_data/xschem/IOPadAnalog_submodules/clamps_tb.sch	disagree	disagree	agree	24	0	
+ihp-to-sep2025/trident_test_structures/design_data/xschem/IOPadAnalog_submodules/secondary_protection.sch	agree	agree	agree	8	0	
+ihp-to-sep2025/trident_test_structures/design_data/xschem/IOPadAnalog_submodules/secondary_protection_tb.sch	disagree	disagree	agree	25	0	
+ihp-to-sep2025/trident_test_structures/design_data/xschem/top/top.sch	disagree	refused	refused			error: Instance x10: symbol /run/host/mainData/cernbox/PhD/TO_Sep2025/trident_test_structures/design_data/xschem/transistor_characterization/hv_nmos_w0u3_l0u45_
+ihp-to-sep2025/trident_test_structures/design_data/xschem/transistor_characterization/hv_nmos_w0u3_l0u45_guarded/hv_nmos_w0u3_l0u45_guarded.sch	agree	agree	agree	12	0	
+ihp-to-sep2025/trident_test_structures/design_data/xschem/transistor_characterization/hv_nmos_w0u3_l0u45_guarded/hv_nmos_w0u3_l0u45_guarded_tb_leakage_drain_to_source.sch	disagree	refused	refused			error: Instance x1: symbol hv_nmos_min_size_guarded.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-sep2025/trident_t
+ihp-to-sep2025/trident_test_structures/design_data/xschem/transistor_characterization/hv_nmos_w0u3_l0u45_guarded/hv_nmos_w0u3_l0u45_guarded_tb_leakage_gate.sch	disagree	refused	refused			error: Instance x1: symbol hv_nmos_min_size_guarded.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-sep2025/trident_t
+ihp-to-sep2025/trident_test_structures/design_data/xschem/transistor_characterization/hv_nmos_w0u3_l10u0_guarded/hv_nmos_w0u3_l10u0_guarded.sch	agree	agree	agree	12	0	
+ihp-to-sep2025/trident_test_structures/design_data/xschem/transistor_characterization/hv_nmos_w0u3_l10u0_guarded/hv_nmos_w0u3_l10u0_guarded_tb_leakage_drain_to_source.sch	disagree	disagree	agree	19	0	
+ihp-to-sep2025/trident_test_structures/design_data/xschem/transistor_characterization/hv_nmos_w0u3_l10u0_guarded/hv_nmos_w0u3_l10u0_guarded_tb_leakage_gate.sch	disagree	disagree	agree	17	0	
+ihp-to-sep2025/trident_test_structures/design_data/xschem/transistor_characterization/lv_nmos_w0u15_l0u13_guarded/lv_nmos_w0u15_l0u13_guarded.sch	agree	agree	agree	11	0	
+ihp-to-sep2025/trident_test_structures/design_data/xschem/transistor_characterization/lv_nmos_w0u15_l0u13_guarded/lv_nmos_w0u15_l0u13_guarded_tb_leakage_drain_to_source.sch	disagree	refused	refused			error: Instance x1: symbol lv_nmos_min_size_guarded.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-sep2025/trident_t
+ihp-to-sep2025/trident_test_structures/design_data/xschem/transistor_characterization/lv_nmos_w0u15_l0u13_guarded/lv_nmos_w0u15_l0u13_guarded_tb_leakage_gate.sch	disagree	refused	refused			error: Instance x1: symbol lv_nmos_min_size_guarded.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/ihp-to-sep2025/trident_t
+sky130-opamp/01_IdeaDesign/opamp_cascode.sch	agree	refused	refused			error: Instance M9: symbol pfet_01v8.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/sky130-opamp/01_IdeaDesign:/home/louis/
+sky130-opamp/03_Layout/opamp_cascode.sch	agree	refused	refused			error: Instance M100_3: symbol pfet_01v8.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/sky130-opamp/03_Layout:/home/louis/
+sky130-opamp/06_ParasiticsSim/opamp_cascode_ac_bandwidth.sch	disagree	refused	refused			error: Instance CORNER: symbol corner.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/sky130-opamp/06_ParasiticsSim:/home/lo
+sky130-opamp/06_ParasiticsSim/opamp_cascode_ac_bandwidth_mc.sch	disagree	refused	refused			error: Instance CORNER: symbol corner.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/sky130-opamp/06_ParasiticsSim:/home/lo
+sky130-opamp/06_ParasiticsSim/opamp_cascode_ac_cmrr.sch	disagree	refused	refused			error: Instance CORNER: symbol corner.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/sky130-opamp/06_ParasiticsSim:/home/lo
+sky130-opamp/06_ParasiticsSim/opamp_cascode_ac_noise.sch	disagree	refused	refused			error: Instance CORNER: symbol corner.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/sky130-opamp/06_ParasiticsSim:/home/lo
+sky130-opamp/06_ParasiticsSim/opamp_cascode_ac_ochoa.sch	agree	refused	refused			error: Instance CORNER: symbol corner.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/sky130-opamp/06_ParasiticsSim:/home/lo
+sky130-opamp/06_ParasiticsSim/opamp_cascode_ac_ochoa_mc.sch	agree	refused	refused			error: Instance CORNER: symbol corner.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/sky130-opamp/06_ParasiticsSim:/home/lo
+sky130-opamp/06_ParasiticsSim/opamp_cascode_ac_openloop.sch	agree	refused	refused			error: Instance CORNER: symbol corner.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/sky130-opamp/06_ParasiticsSim:/home/lo
+sky130-opamp/06_ParasiticsSim/opamp_cascode_ac_psrr.sch	disagree	refused	refused			error: Instance CORNER: symbol corner.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/sky130-opamp/06_ParasiticsSim:/home/lo
+sky130-opamp/06_ParasiticsSim/opamp_cascode_dc_max_gain.sch	agree	refused	refused			error: Instance CORNER: symbol corner.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/sky130-opamp/06_ParasiticsSim:/home/lo
+sky130-opamp/06_ParasiticsSim/opamp_cascode_dc_max_gain_mc.sch	agree	refused	refused			error: Instance CORNER: symbol corner.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/sky130-opamp/06_ParasiticsSim:/home/lo
+sky130-opamp/06_ParasiticsSim/opamp_cascode_op_point.sch	agree	refused	refused			error: Instance CORNER: symbol corner.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/sky130-opamp/06_ParasiticsSim:/home/lo
+sky130-opamp/06_ParasiticsSim/opamp_cascode_op_power.sch	disagree	refused	refused			error: Instance CORNER: symbol corner.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/sky130-opamp/06_ParasiticsSim:/home/lo
+sky130-opamp/06_ParasiticsSim/opamp_cascode_op_vos.sch	disagree	refused	refused			error: Instance CORNER: symbol corner.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/sky130-opamp/06_ParasiticsSim:/home/lo
+sky130-opamp/0X_SimDefs/opamp_cascode_ac_bandwidth.sch	disagree	refused	refused			error: Instance x1: symbol ../design/opamp_cascode.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/sky130-opamp/0X_SimDefs:/
+sky130-opamp/0X_SimDefs/opamp_cascode_ac_bandwidth_mc.sch	disagree	refused	refused			error: Instance x1: symbol ../design/opamp_cascode.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/sky130-opamp/0X_SimDefs:/
+sky130-opamp/0X_SimDefs/opamp_cascode_ac_cmrr.sch	disagree	refused	refused			error: Instance x1: symbol ../design/opamp_cascode.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/sky130-opamp/0X_SimDefs:/
+sky130-opamp/0X_SimDefs/opamp_cascode_ac_noise.sch	disagree	refused	refused			error: Instance x1: symbol ../design/opamp_cascode.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/sky130-opamp/0X_SimDefs:/
+sky130-opamp/0X_SimDefs/opamp_cascode_ac_ochoa.sch	agree	refused	refused			error: Instance x1: symbol ../design/opamp_cascode.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/sky130-opamp/0X_SimDefs:/
+sky130-opamp/0X_SimDefs/opamp_cascode_ac_ochoa_mc.sch	agree	refused	refused			error: Instance x1: symbol ../design/opamp_cascode.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/sky130-opamp/0X_SimDefs:/
+sky130-opamp/0X_SimDefs/opamp_cascode_ac_openloop.sch	agree	refused	refused			error: Instance x1: symbol ../design/opamp_cascode.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/sky130-opamp/0X_SimDefs:/
+sky130-opamp/0X_SimDefs/opamp_cascode_ac_psrr.sch	disagree	refused	refused			error: Instance x1: symbol ../design/opamp_cascode.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/sky130-opamp/0X_SimDefs:/
+sky130-opamp/0X_SimDefs/opamp_cascode_dc_max_gain.sch	agree	refused	refused			error: Instance x1: symbol ../design/opamp_cascode.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/sky130-opamp/0X_SimDefs:/
+sky130-opamp/0X_SimDefs/opamp_cascode_dc_max_gain_mc.sch	agree	refused	refused			error: Instance x1: symbol ../design/opamp_cascode.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/sky130-opamp/0X_SimDefs:/
+sky130-opamp/0X_SimDefs/opamp_cascode_op_point.sch	agree	refused	refused			error: Instance x1: symbol ../design/opamp_cascode.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/sky130-opamp/0X_SimDefs:/
+sky130-opamp/0X_SimDefs/opamp_cascode_op_power.sch	disagree	refused	refused			error: Instance x1: symbol ../design/opamp_cascode.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/sky130-opamp/0X_SimDefs:/
+sky130-opamp/0X_SimDefs/opamp_cascode_op_vos.sch	disagree	refused	refused			error: Instance x1: symbol ../design/opamp_cascode.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/sky130-opamp/0X_SimDefs:/
+sky130-symbols/decred_hash_macro/decred_controller.sch	nopins	nopins	nopins			
+sky130-symbols/decred_hash_macro/decred_hash_macro.sch	nopins	nopins	nopins			
+sky130-symbols/decred_hash_macro/user_project_wrapper.sch	disagree	disagree	agree	136	0	
+sky130-symbols/mips_cpu/alu.sch	agree	agree	agree	12	0	
+sky130-symbols/mips_cpu/aludec.sch	agree	agree	agree	4	0	
+sky130-symbols/mips_cpu/controller.sch	disagree	disagree	agree	38	0	
+sky130-symbols/mips_cpu/datapath.sch	disagree	disagree	agree	72	0	
+sky130-symbols/mips_cpu/dmem.sch	agree	agree	agree	10	0	
+sky130-symbols/mips_cpu/imem.sch	agree	agree	agree	4	0	
+sky130-symbols/mips_cpu/maindec.sch	agree	agree	agree	16	0	
+sky130-symbols/mips_cpu/mips.sch	disagree	disagree	agree	64	0	
+sky130-symbols/mips_cpu/regfile.sch	agree	agree	agree	16	0	
+sky130-symbols/mips_cpu/sign_extend.sch	agree	agree	agree	4	0	
+sky130-symbols/mips_cpu/tb.sch	disagree	agree	agree	6	0	
+sky130-symbols/mips_cpu/top.sch	disagree	disagree	agree	31	0	
+sky130-symbols/sky130_tests/LACG.sch	disagree	agree	agree	139	0	
+sky130-symbols/sky130_tests/adder_16bit.sch	disagree	disagree	agree	32	0	
+sky130-symbols/sky130_tests/adder_1bit.sch	disagree	disagree	agree	24	0	
+sky130-symbols/sky130_tests/adder_256bit.sch	disagree	disagree	agree	32	0	
+sky130-symbols/sky130_tests/adder_32bit.sch	disagree	disagree	agree	28	0	
+sky130-symbols/sky130_tests/adder_4bit.sch	disagree	disagree	agree	30	0	
+sky130-symbols/sky130_tests/adder_64bit.sch	disagree	disagree	agree	32	0	
+sky130-symbols/sky130_tests/all_sky130_gates.sch	agree	agree	agree	1788	0	
+sky130-symbols/sky130_tests/bandgap.sch	disagree	disagree	agree	191	0	
+sky130-symbols/sky130_tests/bandgap_opamp.sch	disagree	disagree	agree	116	0	
+sky130-symbols/sky130_tests/charge_pump.sch	disagree	disagree	agree	153	0	
+sky130-symbols/sky130_tests/charge_pump2.sch	disagree	agree	agree	129	0	
+sky130-symbols/sky130_tests/charge_pump_ideal.sch	disagree	disagree	agree	44	0	
+sky130-symbols/sky130_tests/charge_pump_phasegen.sch	disagree	disagree	agree	68	0	
+sky130-symbols/sky130_tests/cla_2bits.sch	disagree	disagree	agree	54	0	
+sky130-symbols/sky130_tests/cla_4bits.sch	disagree	disagree	agree	114	0	
+sky130-symbols/sky130_tests/cmos_ac_sweep.sch	disagree	disagree	agree	58	0	
+sky130-symbols/sky130_tests/diode_ngspice.sch	disagree	disagree	agree	10	0	
+sky130-symbols/sky130_tests/gain_stage.sch	disagree	disagree	agree	68	0	
+sky130-symbols/sky130_tests/gates.sch	agree	agree	agree	690	0	
+sky130-symbols/sky130_tests/gates_sky130.sch	disagree	disagree	agree	1312	0	
+sky130-symbols/sky130_tests/logic_ngspice.sch	agree	agree	agree	25	0	
+sky130-symbols/sky130_tests/lvnand.sch	agree	agree	agree	18	0	
+sky130-symbols/sky130_tests/lvtnot.sch	agree	agree	agree	12	0	
+sky130-symbols/sky130_tests/montecarlo_mismatch_sim.sch	disagree	agree	agree	23	0	
+sky130-symbols/sky130_tests/n_diffamp.sch	disagree	disagree	agree	45	0	
+sky130-symbols/sky130_tests/ngspice_flop.sch	agree	agree	agree	10	0	
+sky130-symbols/sky130_tests/not.sch	disagree	agree	agree	20	0	
+sky130-symbols/sky130_tests/optimize_delay.sch	disagree	disagree	agree	25	0	
+sky130-symbols/sky130_tests/ota1tb.sch	disagree	refused	agree	50	0	
+sky130-symbols/sky130_tests/passgate.sch	disagree	disagree	agree	18	0	
+sky130-symbols/sky130_tests/passgate_nlvt.sch	disagree	disagree	agree	18	0	
+sky130-symbols/sky130_tests/simulate_ff.sch	disagree	agree	agree	210	0	
+sky130-symbols/sky130_tests/sky130_mismatch.sch	agree	agree	agree	22	0	
+sky130-symbols/sky130_tests/sky130_oscillator.sch	disagree	disagree	agree	74	0	
+sky130-symbols/sky130_tests/srlatch.sch	agree	agree	agree	19	0	
+sky130-symbols/sky130_tests/stdcells.sch	disagree	disagree	agree	75	0	
+sky130-symbols/sky130_tests/stdcells_xspice.sch	agree	agree	agree	22	0	
+sky130-symbols/sky130_tests/tb_bandgap.sch	disagree	disagree	agree	45	0	
+sky130-symbols/sky130_tests/tb_bandgap_opamp.sch	disagree	disagree	agree	77	0	
+sky130-symbols/sky130_tests/tb_charge_pump.sch	disagree	disagree	agree	92	0	
+sky130-symbols/sky130_tests/tb_diff_amp.sch	agree	agree	agree	11	0	
+sky130-symbols/sky130_tests/tb_ft_test.sch	disagree	agree	agree	23	0	
+sky130-symbols/sky130_tests/tb_ft_test_2.sch	disagree	disagree	agree	47	0	
+sky130-symbols/sky130_tests/tb_reram.sch	agree	agree	agree	11	0	
+sky130-symbols/sky130_tests/test_ac.sch	disagree	disagree	agree	71	0	
+sky130-symbols/sky130_tests/test_analog.sch	disagree	disagree	agree	44	0	
+sky130-symbols/sky130_tests/test_bipolar.sch	disagree	disagree	agree	32	0	
+sky130-symbols/sky130_tests/test_carry_lookahead.sch	disagree	disagree	agree	75	0	
+sky130-symbols/sky130_tests/test_comparator.sch	disagree	disagree	agree	268	0	
+sky130-symbols/sky130_tests/test_customplot.sch	agree	agree	agree	19	0	
+sky130-symbols/sky130_tests/test_diode.sch	disagree	disagree	agree	27	0	
+sky130-symbols/sky130_tests/test_ff.sch	disagree	disagree	agree	132	0	
+sky130-symbols/sky130_tests/test_format_override.sch	disagree	disagree	agree	20	0	
+sky130-symbols/sky130_tests/test_generators.sch	disagree	refused	refused			error: Instance p1 (symbol sky130_tests/tier.tcl(@lab\)): symbol reference is a generator command, which only Xschem can run
+sky130-symbols/sky130_tests/test_hvl_cells.sch	disagree	disagree	agree	30	0	
+sky130-symbols/sky130_tests/test_inv.sch	disagree	agree	refused			error: Bus tap l19 is not supported: its net name depends on bus slicing only Xschem does
+sky130-symbols/sky130_tests/test_jfet.sch	disagree	disagree	agree	37	0	
+sky130-symbols/sky130_tests/test_lvs_ignore.sch	disagree	agree	agree	20	0	
+sky130-symbols/sky130_tests/test_mim_cap.sch	disagree	disagree	agree	24	0	
+sky130-symbols/sky130_tests/test_mos_binning.sch	disagree	disagree	agree	14	0	
+sky130-symbols/sky130_tests/test_multisim.sch	disagree	agree	agree	11	0	
+sky130-symbols/sky130_tests/test_nand2_noschematic.sch	agree	agree	agree	6	0	
+sky130-symbols/sky130_tests/test_ngspice_flop.sch	agree	agree	agree	10	0	
+sky130-symbols/sky130_tests/test_nmos.sch	disagree	disagree	agree	205	0	
+sky130-symbols/sky130_tests/test_nmos_sizes.sch	disagree	disagree	agree	23	0	
+sky130-symbols/sky130_tests/test_pmos.sch	disagree	disagree	agree	158	0	
+sky130-symbols/sky130_tests/test_res.sch	disagree	disagree	agree	210	0	
+sky130-symbols/sky130_tests/test_s_xfer.sch	agree	agree	agree	7	0	
+sky130-symbols/sky130_tests/test_short_option.sch	disagree	disagree	agree	39	0	
+sky130-symbols/sky130_tests/test_stdcells.sch	disagree	disagree	agree	74	0	
+sky130-symbols/sky130_tests/test_sweep_mos_w.sch	agree	agree	agree	11	0	
+sky130-symbols/sky130_tests/test_sweep_res_l.sch	agree	agree	agree	7	0	
+sky130-symbols/sky130_tests/test_varactor.sch	disagree	disagree	agree	45	0	
+sky130-symbols/sky130_tests/test_vpp_cap.sch	disagree	disagree	agree	60	0	
+sky130-symbols/sky130_tests/top.sch	agree	agree	agree	247	0	
+sky130-symbols/sky130_tests/zero_opamp.sch	disagree	disagree	agree	115	0	
+sky130-symbols/xschem_verilog_import/audiodac.sch	disagree	disagree	agree	9878	0	
+sky130-symbols/xschem_verilog_import/audiodac_clean.sch	disagree	disagree	agree	9878	0	
+sky130-symbols/xschem_verilog_import/counter.sch	disagree	disagree	agree	134	0	
+sky130-symbols/xschem_verilog_import/counter_clean.sch	disagree	disagree	agree	134	0	
+sky130-symbols/xschem_verilog_import/sky130_fd_sc_hvl__lsbuflv2hv_1.sch	disagree	disagree	agree	160	0	
+sky130-symbols/xschem_verilog_import/sky130_fd_sc_hvl__lsbuflv2hv_1_redraw.sch	disagree	disagree	agree	123	0	
+sky130-symbols/xschem_verilog_import/sky130_fd_sc_hvl__lsbuflv2hv_1_redraw_fix.sch	disagree	disagree	agree	122	0	
+sky130-symbols/xschem_verilog_import/spm.sch	disagree	disagree	agree	2446	0	
+tt-opamp/xschem/opamp.sch	disagree	disagree	agree	50	0	
+tt-opamp/xschem/opamp_inv_tb.sch	agree	agree	agree	28	0	
+tt-opamp/xschem/opamp_tb.sch	agree	agree	agree	34	0	
+xschem/src/systemlib/font.sch	nopins	nopins	nopins			
+xschem/xschem_library/analyses/demo.sch	nopins	nopins	nopins			
+xschem/xschem_library/binto7seg/bcd.sch	nopins	nopins	nopins			
+xschem/xschem_library/binto7seg/sevenseg.sch	nopins	nopins	nopins			
+xschem/xschem_library/binto7seg/sevenseg012.sch	nopins	nopins	nopins			
+xschem/xschem_library/binto7seg/top.sch	agree	agree	agree	17	0	
+xschem/xschem_library/devices/intuitive_interface_cheatsheet.sch	nopins	nopins	nopins			
+xschem/xschem_library/devices/verilog_delay.sch	nopins	nopins	nopins			
+xschem/xschem_library/examples/0_examples_top.sch	disagree	agree	refused			error: Bus tap l5 is not supported: its net name depends on bus slicing only Xschem does
+xschem/xschem_library/examples/LCC_instances.sch	disagree	disagree	agree	39	0	
+xschem/xschem_library/examples/LM5134A.sch	nopins	nopins	nopins			
+xschem/xschem_library/examples/MSA-2643.sch	disagree	disagree	agree	70	0	
+xschem/xschem_library/examples/Q1.sch	agree	agree	agree	23	0	
+xschem/xschem_library/examples/Q2.sch	agree	agree	agree	23	0	
+xschem/xschem_library/examples/SYMBOL_include.sch	nopins	nopins	nopins			
+xschem/xschem_library/examples/TwoStageAmp.sch	disagree	disagree	agree	79	0	
+xschem/xschem_library/examples/bus_keeper.sch	agree	agree	agree	9	0	
+xschem/xschem_library/examples/classD_amp.sch	disagree	disagree	agree	81	0	
+xschem/xschem_library/examples/cmos_example.sch	disagree	disagree	agree	59	0	
+xschem/xschem_library/examples/cmos_inv.sch	agree	agree	agree	22	0	
+xschem/xschem_library/examples/diode_1.sch	agree	agree	agree	6	0	
+xschem/xschem_library/examples/dlatch.sch	disagree	disagree	agree	19	0	
+xschem/xschem_library/examples/doublepin.sch	agree	agree	agree	12	0	
+xschem/xschem_library/examples/flop.sch	disagree	disagree	agree	18	0	
+xschem/xschem_library/examples/greycnt.sch	disagree	disagree	refused			error: Bus tap l10 is not supported: its net name depends on bus slicing only Xschem does
+xschem/xschem_library/examples/lightning.sch	disagree	disagree	agree	96	0	
+xschem/xschem_library/examples/lm317.sch	nopins	nopins	nopins			
+xschem/xschem_library/examples/lm337.sch	nopins	nopins	nopins			
+xschem/xschem_library/examples/loading.sch	disagree	disagree	agree	36	0	
+xschem/xschem_library/examples/mos_power_ampli.sch	disagree	disagree	agree	144	0	
+xschem/xschem_library/examples/mos_power_ampli_extracted.sch	agree	agree	agree	12	0	
+xschem/xschem_library/examples/nand2.sch	disagree	disagree	agree	25	0	
+xschem/xschem_library/examples/osc.sch	disagree	disagree	agree	24	0	
+xschem/xschem_library/examples/plot_manipulation.sch	disagree	disagree	agree	56	0	
+xschem/xschem_library/examples/poweramp.sch	disagree	disagree	agree	117	0	
+xschem/xschem_library/examples/poweramp_lcc.sch	disagree	disagree	agree	117	0	
+xschem/xschem_library/examples/poweramp_xyce.sch	disagree	disagree	agree	107	0	
+xschem/xschem_library/examples/pump.sch	nopins	nopins	nopins			
+xschem/xschem_library/examples/rcline.sch	agree	agree	agree	9	0	
+xschem/xschem_library/examples/real_capa.sch	nopins	nopins	nopins			
+xschem/xschem_library/examples/rlc.sch	agree	agree	agree	15	0	
+xschem/xschem_library/examples/sr_flop.sch	disagree	disagree	agree	36	0	
+xschem/xschem_library/examples/switch_rreal.sch	nopins	nopins	nopins			
+xschem/xschem_library/examples/symbol_include2.sch	nopins	nopins	nopins			
+xschem/xschem_library/examples/tb_symbol_include.sch	agree	agree	agree	14	0	
+xschem/xschem_library/examples/tb_test_evaluated_param.sch	agree	agree	agree	10	0	
+xschem/xschem_library/examples/tesla.sch	disagree	disagree	agree	49	0	
+xschem/xschem_library/examples/test.sch	agree	agree	agree	10	0	
+xschem/xschem_library/examples/test2.sch	agree	agree	agree	10	0	
+xschem/xschem_library/examples/test_ac.sch	disagree	disagree	agree	79	0	
+xschem/xschem_library/examples/test_ac_xyce.sch	disagree	disagree	agree	79	0	
+xschem/xschem_library/examples/test_backannotated_subckt.sch	disagree	disagree	agree	8	0	
+xschem/xschem_library/examples/test_bus_tap.sch	disagree	agree	refused			error: Bus tap l5 is not supported: its net name depends on bus slicing only Xschem does
+xschem/xschem_library/examples/test_doublepin.sch	disagree	disagree	disagree	302	233	
+xschem/xschem_library/examples/test_evaluated_param.sch	agree	agree	agree	7	0	
+xschem/xschem_library/examples/test_extracted_netlist.sch	disagree	disagree	agree	65	0	
+xschem/xschem_library/examples/test_jfet.sch	disagree	disagree	agree	37	0	
+xschem/xschem_library/examples/test_lm324.sch	disagree	disagree	agree	17	0	
+xschem/xschem_library/examples/test_lvs_ignore.sch	disagree	agree	agree	23	0	
+xschem/xschem_library/examples/test_ne555.sch	disagree	disagree	agree	31	0	
+xschem/xschem_library/examples/test_nyquist.sch	disagree	disagree	agree	100	0	
+xschem/xschem_library/examples/test_parametric_ports/buf.sch	nopins	nopins	refused			error: Label p1 names its net with an expression (IN[expr(@width - 1):0]), which only Xschem can evaluate
+xschem/xschem_library/examples/test_parametric_ports/double_buf.sch	nopins	nopins	refused			error: Label p1 names its net with an expression (IN[expr(@width - 1):0]), which only Xschem can evaluate
+xschem/xschem_library/examples/test_parametric_ports/inv.sch	agree	agree	refused			error: Label p1 names its net with an expression (IN[expr(@width - 1):0]), which only Xschem can evaluate
+xschem/xschem_library/examples/test_parametric_ports/tb_param_ports.sch	agree	agree	agree	8	0	
+xschem/xschem_library/examples/test_parametric_ports/tb_param_ports_lcc.sch	disagree	agree	agree	12	0	
+xschem/xschem_library/examples/test_short_option.sch	disagree	disagree	agree	39	0	
+xschem/xschem_library/examples/xcross.sch	agree	agree	agree	4	0	
+xschem/xschem_library/examples/xnor.sch	disagree	disagree	agree	63	0	
+xschem/xschem_library/generators/my_inv.sch	agree	agree	agree	12	0	
+xschem/xschem_library/generators/test_generators.sch	disagree	refused	refused			error: Instance p1 (symbol tier.tcl(@lab\)): symbol reference is a generator command, which only Xschem can run
+xschem/xschem_library/generators/test_mosgen.sch	agree	refused	refused			error: Instance M1 (symbol mosgen.tcl(@model\)): symbol reference is a generator command, which only Xschem can run
+xschem/xschem_library/generators/test_symbolgen.sch	disagree	refused	refused			error: Instance x1 (symbol symbolgen.tcl(inv,@ROUT\)): symbol reference is a generator command, which only Xschem can run
+xschem/xschem_library/gschem_import/MSA-2643.sch	disagree	disagree	agree	46	0	
+xschem/xschem_library/gschem_import/Q1.sch	disagree	disagree	agree	20	0	
+xschem/xschem_library/gschem_import/Q2.sch	disagree	disagree	agree	20	0	
+xschem/xschem_library/gschem_import/TwoStageAmp.sch	disagree	refused	agree	42	0	
+xschem/xschem_library/gschem_import/gTAG-consio.sch	disagree	disagree	agree	15	0	
+xschem/xschem_library/gschem_import/gTAG-jtagio.sch	disagree	disagree	agree	39	0	
+xschem/xschem_library/gschem_import/gTAG-psu.sch	disagree	disagree	agree	27	0	
+xschem/xschem_library/gschem_import/gTAG-ucont.sch	disagree	disagree	agree	138	0	
+xschem/xschem_library/gschem_import/gTAG.sch	agree	agree	agree	20	0	
+xschem/xschem_library/gschem_import/lightning.sch	disagree	refused	agree	50	0	
+xschem/xschem_library/gschem_import/show_all_syms.sch	disagree	disagree	disagree	98	6	
+xschem/xschem_library/inst_sch_select/comp3.sch	disagree	disagree	agree	93	0	
+xschem/xschem_library/inst_sch_select/comp3_empty.sch	agree	agree	agree	6	0	
+xschem/xschem_library/inst_sch_select/comp3_parax.sch	agree	agree	agree	8	0	
+xschem/xschem_library/inst_sch_select/inst_sch_select.sch	disagree	disagree	agree	54	0	
+xschem/xschem_library/logic/bf.sch	agree	agree	agree	4	0	
+xschem/xschem_library/logic/eo.sch	agree	agree	agree	6	0	
+xschem/xschem_library/logic/ff.sch	agree	agree	agree	8	0	
+xschem/xschem_library/logic/iv.sch	nopins	nopins	nopins			
+xschem/xschem_library/logic/latch.sch	agree	agree	agree	10	0	
+xschem/xschem_library/logic/mux21.sch	agree	agree	agree	8	0	
+xschem/xschem_library/logic/ram.sch	agree	agree	agree	2	0	
+xschem/xschem_library/logic/ram_tb.sch	agree	agree	agree	16	0	
+xschem/xschem_library/logic/sync_reg.sch	agree	agree	agree	2	0	
+xschem/xschem_library/logic/test_mos_verilog.sch	disagree	agree	agree	43	0	
+xschem/xschem_library/logic/test_ngspice.sch	agree	agree	agree	33	0	
+xschem/xschem_library/logic/testbench.sch	disagree	disagree	agree	151	0	
+xschem/xschem_library/ngspice/adc.sch	disagree	disagree	agree	87	0	
+xschem/xschem_library/ngspice/amp_xschem.sch	disagree	disagree	agree	54	0	
+xschem/xschem_library/ngspice/and3_ngspice.sch	disagree	disagree	agree	29	0	
+xschem/xschem_library/ngspice/and_ngspice.sch	disagree	disagree	agree	23	0	
+xschem/xschem_library/ngspice/autozero_comp.sch	disagree	disagree	agree	214	0	
+xschem/xschem_library/ngspice/autozero_comp_xyce.sch	disagree	disagree	agree	194	0	
+xschem/xschem_library/ngspice/boost.sch	disagree	disagree	agree	32	0	
+xschem/xschem_library/ngspice/buck.sch	disagree	disagree	agree	29	0	
+xschem/xschem_library/ngspice/buck_boost.sch	disagree	disagree	agree	34	0	
+xschem/xschem_library/ngspice/buf_ngspice.sch	disagree	disagree	agree	18	0	
+xschem/xschem_library/ngspice/colpitts_xschem.sch	disagree	disagree	agree	28	0	
+xschem/xschem_library/ngspice/comp_65nm.sch	disagree	disagree	agree	93	0	
+xschem/xschem_library/ngspice/comp_ngspice.sch	disagree	agree	agree	16	0	
+xschem/xschem_library/ngspice/counter_6bit_ngspice.sch	agree	agree	agree	14	0	
+xschem/xschem_library/ngspice/delta_sigma.sch	disagree	disagree	agree	40	0	
+xschem/xschem_library/ngspice/diode_ngspice.sch	disagree	disagree	agree	10	0	
+xschem/xschem_library/ngspice/flip_flop_ngspice.sch	disagree	disagree	agree	44	0	
+xschem/xschem_library/ngspice/full_adder_ngspice.sch	disagree	disagree	agree	16	0	
+xschem/xschem_library/ngspice/half_adder_ngspice.sch	disagree	disagree	agree	12	0	
+xschem/xschem_library/ngspice/hpf_xschem.sch	disagree	disagree	agree	29	0	
+xschem/xschem_library/ngspice/inv_ngspice.sch	disagree	disagree	agree	18	0	
+xschem/xschem_library/ngspice/keeper_ngspice.sch	agree	agree	agree	6	0	
+xschem/xschem_library/ngspice/led_driver.sch	disagree	disagree	agree	37	0	
+xschem/xschem_library/ngspice/nand_ngspice.sch	disagree	disagree	agree	23	0	
+xschem/xschem_library/ngspice/nor_ngspice.sch	disagree	disagree	agree	23	0	
+xschem/xschem_library/ngspice/opamp_65nm.sch	disagree	disagree	agree	63	0	
+xschem/xschem_library/ngspice/or_ngspice.sch	disagree	disagree	agree	23	0	
+xschem/xschem_library/ngspice/pv_ngspice.sch	agree	agree	agree	35	0	
+xschem/xschem_library/ngspice/solar_panel.sch	disagree	disagree	agree	74	0	
+xschem/xschem_library/ngspice/solar_panel_xyce.sch	disagree	disagree	agree	49	0	
+xschem/xschem_library/ngspice/tb_diff_amp.sch	agree	agree	agree	11	0	
+xschem/xschem_library/ngspice/xnor_ngspice.sch	disagree	disagree	agree	23	0	
+xschem/xschem_library/ngspice/xor_ngspice.sch	disagree	disagree	agree	23	0	
+xschem/xschem_library/ngspice_verilog_cosim/ainv.sch	disagree	agree	agree	12	0	
+xschem/xschem_library/ngspice_verilog_cosim/ccap.sch	agree	agree	agree	9	0	
+xschem/xschem_library/ngspice_verilog_cosim/sar_adc.sch	disagree	disagree	agree	39	0	
+xschem/xschem_library/ngspice_verilog_cosim/tb_counter_wrapper.sch	disagree	disagree	agree	25	0	
+xschem/xschem_library/ngspice_verilog_cosim/tb_sar_adc.sch	disagree	disagree	agree	58	0	
+xschem/xschem_library/ngspice_verilog_cosim/tgate.sch	agree	agree	agree	10	0	
+xschem/xschem_library/pcb/0_pcb_top.sch	agree	agree	agree	2	0	
+xschem/xschem_library/pcb/hierarchical_tedax.sch	disagree	disagree	agree	81	0	
+xschem/xschem_library/pcb/pcb_current_protection.sch	disagree	disagree	agree	51	0	
+xschem/xschem_library/pcb/pcb_current_protection_embed.sch	disagree	disagree	agree	51	0	
+xschem/xschem_library/pcb/pcb_test1.sch	disagree	disagree	agree	45	0	
+xschem/xschem_library/pcb/pcb_test1_embed.sch	disagree	disagree	agree	45	0	
+xschem/xschem_library/pcb/pcb_test2.sch	disagree	disagree	agree	20	0	
+xschem/xschem_library/pcb/pcb_voltage_protection.sch	disagree	disagree	agree	39	0	
+xschem/xschem_library/pcb/pcb_voltage_protection_embed.sch	disagree	disagree	agree	39	0	
+xschem/xschem_library/pcb/reg.sch	disagree	agree	agree	13	0	
+xschem/xschem_library/pcb/voltage_protection.sch	disagree	disagree	agree	45	0	
+xschem/xschem_library/rom8k/LD2QHDX4stef.sch	disagree	disagree	agree	81	0	
+xschem/xschem_library/rom8k/bts.sch	disagree	disagree	agree	68	0	
+xschem/xschem_library/rom8k/lvnand2.sch	agree	agree	agree	23	0	
+xschem/xschem_library/rom8k/lvnand3.sch	disagree	disagree	agree	35	0	
+xschem/xschem_library/rom8k/lvnor2.sch	disagree	disagree	agree	23	0	
+xschem/xschem_library/rom8k/lvnot.sch	agree	agree	agree	20	0	
+xschem/xschem_library/rom8k/passhs.sch	agree	agree	agree	16	0	
+xschem/xschem_library/rom8k/rom2_addlatch.sch	disagree	disagree	agree	37	0	
+xschem/xschem_library/rom8k/rom2_col_prech.sch	agree	agree	agree	6	0	
+xschem/xschem_library/rom8k/rom2_coldec.sch	agree	agree	agree	9	0	
+xschem/xschem_library/rom8k/rom2_coldec_ref.sch	disagree	disagree	agree	13	0	
+xschem/xschem_library/rom8k/rom2_ctrl.sch	disagree	disagree	agree	114	0	
+xschem/xschem_library/rom8k/rom2_predec1.sch	disagree	disagree	agree	91	0	
+xschem/xschem_library/rom8k/rom2_predec3.sch	disagree	disagree	agree	86	0	
+xschem/xschem_library/rom8k/rom2_predec4.sch	disagree	disagree	agree	168	0	
+xschem/xschem_library/rom8k/rom2_sa.sch	disagree	disagree	agree	73	0	
+xschem/xschem_library/rom8k/rom2_sacell.sch	disagree	disagree	agree	39	0	
+xschem/xschem_library/rom8k/rom3_array.sch	agree	agree	agree	2	0	
+xschem/xschem_library/rom8k/rom3_array_ref.sch	agree	agree	agree	2	0	
+xschem/xschem_library/rom8k/rom3_rowdec.sch	disagree	disagree	agree	41	0	
+xschem/xschem_library/rom8k/rom8k.sch	disagree	disagree	agree	216	0	
+xschem/xschem_library/rulz-r8c33/rulz-r8c33.sch	disagree	disagree	agree	211	0	
+xschem/xschem_library/viewdraw_import/xschem_lib/align.sch	nopins	refused	refused			error: Instance : symbol xschem_lib/sheet_b.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/xschem/xschem_library/viewdraw_i
+xschem/xschem_library/viewdraw_import/xschem_lib/dti_28hc_6p5t_40_ffqx1.sch	nopins	refused	refused			error: Instance : symbol xschem_lib/sheet_a2.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/xschem/xschem_library/viewdraw_
+xschem/xschem_library/viewdraw_import/xschem_lib/dti_28hc_6p5t_40_invx1.sch	nopins	refused	refused			error: Instance : symbol xschem_lib/nm.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/xschem/xschem_library/viewdraw_import
+xschem/xschem_library/viewdraw_import/xschem_lib/dti_28hc_6p5t_40_nand2x1.sch	nopins	refused	refused			error: Instance : symbol xschem_lib/input.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/xschem/xschem_library/viewdraw_imp
+xschem/xschem_library/viewdraw_import/xschem_lib/dti_28hc_6p5t_40_nor2x1.sch	nopins	refused	refused			error: Instance : symbol xschem_lib/vss.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/xschem/xschem_library/viewdraw_impor
+xschem/xschem_library/viewdraw_import/xschem_lib/dti_gen_inv.sch	nopins	refused	refused			error: Instance : symbol xschem_lib/input.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/xschem/xschem_library/viewdraw_imp
+xschem/xschem_library/viewdraw_import/xschem_lib/dti_gen_tx.sch	nopins	refused	refused			error: Instance : symbol xschem_lib/nmos.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/xschem/xschem_library/viewdraw_impo
+xschem/xschem_library/viewdraw_import/xschem_lib/rotation.sch	nopins	refused	refused			error: Instance : symbol xschem_lib/nmos.sym not found (XSCHEM_LIBRARY_PATH /home/louis/Code/ihp-xschem-proto/corpus/sources/xschem/xschem_library/viewdraw_impo
+xschem/xschem_library/xTAG/xTAG-consio.sch	disagree	disagree	agree	20	0	
+xschem/xschem_library/xTAG/xTAG-jtagio.sch	agree	agree	agree	38	0	
+xschem/xschem_library/xTAG/xTAG-psu.sch	disagree	agree	agree	27	0	
+xschem/xschem_library/xTAG/xTAG-ucont.sch	disagree	disagree	disagree	188	122	
+xschem/xschem_library/xTAG/xTAG.sch	agree	agree	agree	30	0	
+xschem/xschem_library/xschem_simulator/logic_test.sch	agree	agree	agree	214	0	
+xschem/xschem_library/xschem_simulator/simulate_ff.sch	disagree	agree	agree	210	0	
+xschem/xschem_library/xschem_simulator/switch_level_sim.sch	disagree	disagree	agree	207	0	
