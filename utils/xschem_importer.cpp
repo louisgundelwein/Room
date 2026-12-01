@@ -10,8 +10,12 @@
 #include "coord_scale.h"
 #include "xschem_format.h"
 #include "xschem_io.h"
+#include "xschem_symbols.h"
 
+#include <algorithm>
 #include <cctype>
+#include <filesystem>
+#include <stdexcept>
 
 namespace room {
 namespace {
@@ -37,6 +41,15 @@ std::string extensionFromPath(const std::string &path)
         ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
     }
     return ext;
+}
+
+// A sheet ROOM exported from Qucs: its instances name Qucs-mapped symbols, which are no Xschem
+// files, so it keeps nets from wires only.
+bool fromQucs(const std::vector<std::string> &records)
+{
+    return std::any_of(records.begin(), records.end(), [](const std::string &r) {
+        return r.rfind("C ", 0) == 0 && r.find("qucs.type=") != std::string::npos;
+    });
 }
 
 } // namespace
@@ -123,7 +136,19 @@ Database XschemImporter::importTextInto(Database db, const std::vector<std::stri
     content.setDbuPerEditorUnit(kXschemDbuPerEditorUnit);
     content.clearOpaquePayload();
 
-    xschem::importRecords(records, cell, content, m_warnings);
+    std::vector<xschem::XschemPin> pins;
+    try {
+        if (m_options.libraryPath && viewType == ViewType::Schematic && !fromQucs(records)) {
+            namespace fs = std::filesystem;
+            const fs::path folder = sourcePath.empty() ? fs::current_path() : fs::absolute(sourcePath).parent_path();
+            xschem::XschemSymbols symbols(*m_options.libraryPath, folder.string());
+            pins = xschem::instancePins(records, symbols, content.dbuPerEditorUnit());
+        }
+        xschem::importRecords(records, cell, content, m_warnings, pins);
+    } catch (const std::exception &error) {
+        m_errors.push_back(error.what());
+        return db;
+    }
     if (!sourcePath.empty()) {
         content.properties().push_back({xschem::kPropSourcePath, sourcePath});
     }
