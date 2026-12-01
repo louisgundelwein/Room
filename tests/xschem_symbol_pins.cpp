@@ -187,6 +187,11 @@ int main(int argc, char **argv)
                "C {nosuch_embedded.sym} 0 0 0 0 {name=X5 embed=true}\n[\nv {xschem version=3.4.5 file_version=1.2}\n"
                "K {type=resistor}\nB 5 -2.5 27.5 2.5 32.5 {name=P}\n]\nN -10 30 10 30 {}\n",
                {{"#net", {{-10, 30}, {0, 30}, {10, 30}}}});
+    // Xschem stores a 1.0 reference with .sym added, embedded symbol included (load_inst), so it finds it.
+    expectNets("an embedded symbol without extension in a 1.0 file is used",
+               "v {xschem version=2.9.5 file_version=1.0}\nC {nosuch_embedded10} 0 0 0 0 {name=X6}\n[\n"
+               "G {type=resistor}\nB 5 -2.5 27.5 2.5 32.5 {name=P}\n]\nN -10 30 10 30 {}\n",
+               {{"#net", {{-10, 30}, {0, 30}, {10, 30}}}});
     std::ofstream(g_scratch / "empty-k.sym") << "K {}\nG {type=label}\nB 5 -2.5 -2.5 2.5 2.5 {name=P}\n";
     expectNets("an empty K allows a later G", "C {./empty-k.sym} 0 0 0 0 {name=p}\nN -10 0 10 0 {}\n",
                {{"#net", {{-10, 0}, {0, 0}, {10, 0}}}});
