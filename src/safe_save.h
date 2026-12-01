@@ -32,18 +32,18 @@ struct FileRevision {
     bool operator!=(const FileRevision &other) const { return !(*this == other); }
 };
 
-/// The file safeSave() writes for `path` (UTF-8): absolute, with symlinks resolved.
+/// The file safeSave() writes for `path`: absolute, with symlinks resolved.
 std::filesystem::path savedFile(const std::string &path);
 
-/// Revision of the file at `path` (UTF-8). Throws if it cannot be opened.
+/// Revision of the file at `path`. Throws if it cannot be opened.
 FileRevision fileRevision(const std::string &path);
 
-/// All bytes of the file at `path` (UTF-8) and, in `revision`, the revision of exactly those
+/// All bytes of the file at `path` and, in `revision`, the revision of exactly those
 /// bytes: both come from the same open file, taken before reading.
 std::vector<std::uint8_t> readFile(const std::string &path, FileRevision &revision);
 
 /*!
- * Replace the file at `path` (UTF-8) with what `write` writes to the stream it gets, so that the
+ * Replace the file at `path` with what `write` writes to the stream it gets, so that the
  * file never holds half-written content. If `write` throws, the save is cancelled.
  *
  * Holds an exclusive lock on the hidden sibling `.<name>.room-lock` (flock, LockFileEx on
@@ -51,7 +51,8 @@ std::vector<std::uint8_t> readFile(const std::string &path, FileRevision &revisi
  * "Save conflict" if `expected` is given and the file was changed or removed since. Refuses
  * read-only targets and targets with other hard links. Writes and flushes a hidden sibling
  * `.<name>.room-safe-save-<pid>-<n>`, then renames it over the target (POSIX, then flushes the
- * folder) or calls ReplaceFileW (Windows). The replacement keeps group, mode bits and, on Linux,
+ * folder) or calls ReplaceFileW (Windows) with `.<name>.room-backup` as its backup, removed after
+ * success and refused while left over. The replacement keeps group, mode bits and, on Linux,
  * the access ACL; its owner is the saver (root keeps the old owner). Windows keeps owner, ACL
  * and attributes. Temporaries of crashed writers are removed. Any failure before the rename
  * throws and leaves the target untouched. Returns the revision of the published file, read

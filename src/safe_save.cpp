@@ -59,6 +59,13 @@ struct FileStatus {
     std::uint64_t links;
 };
 
+// Hidden siblings carry a marker no user picks: .<name>.room-lock, .<name>.room-safe-save-<pid>-<n>
+// and, on Windows, .<name>.room-backup.
+fs::path sibling(const fs::path &target, const std::string &suffix)
+{
+    return target.parent_path() / fs::u8path("." + target.filename().u8string() + suffix);
+}
+
 // Platform layer: everything below that differs between POSIX and Windows lives here.
 #ifdef _WIN32
 using Pid = DWORD;
@@ -134,14 +141,34 @@ FileStatus statusOf(int fd, const std::string &path)
 void restrictTemporary(int, const std::string &) {}
 void keepAccess(const std::string &, int, int) {}
 
-// An existing target is replaced with ReplaceFileW, which keeps its owner, ACL and attributes
-// and leaves it untouched on failure; a new one is a rename that fails if the name was taken.
-// The open file handles of other programs must allow deleting, or this fails.
-void publish(const fs::path &temporary, const fs::path &target, bool replacing)
+// An existing target is replaced with ReplaceFileW, which keeps its owner, ACL and attributes.
+// It moves the old file to the backup sibling first, so that on failure both files keep their
+// names; only if the new file cannot take the target's name afterwards (1177) is the target gone,
+// and the error says where both contents are. The backup is removed after success. A new target
+// is a rename that fails if the name was taken. The open file handles of other programs must
+// allow deleting, or this fails. Clears `temporary` once that file must not be removed.
+void publish(fs::path &temporary, const fs::path &target, bool replacing)
 {
-    const bool done = replacing ? ReplaceFileW(target.c_str(), temporary.c_str(), nullptr, 0, nullptr, nullptr)
-                                : MoveFileExW(temporary.c_str(), target.c_str(), MOVEFILE_WRITE_THROUGH);
-    if (!done) failWindows("Replace " + target.u8string());
+    if (!replacing) {
+        if (!MoveFileExW(temporary.c_str(), target.c_str(), MOVEFILE_WRITE_THROUGH)) failWindows("Replace " + target.u8string());
+        temporary.clear();
+        return;
+    }
+    const fs::path backup = sibling(target, ".room-backup");
+    if (!ReplaceFileW(target.c_str(), temporary.c_str(), backup.c_str(), 0, nullptr, nullptr)) {
+        const DWORD error = GetLastError();
+        if (error != ERROR_UNABLE_TO_MOVE_REPLACEMENT_2) failWindows("Replace " + target.u8string());
+        const std::string saved = temporary.u8string();
+        temporary.clear();
+        throw std::system_error(static_cast<int>(error), std::system_category(),
+                                "Saving " + target.u8string() + " failed partway: the old content is in " +
+                                    backup.u8string() + ", the new content in " + saved);
+    }
+    temporary.clear();
+    std::error_code error;
+    if (!fs::remove(backup, error))
+        throw std::runtime_error(target.u8string() + " was saved, but removing " + backup.u8string() +
+                                 " failed: " + error.message());
 }
 #else
 using Pid = pid_t;
@@ -175,9 +202,19 @@ bool ownRegularFile(const fs::path &path)
     return lstat(path.c_str(), &st) == 0 && S_ISREG(st.st_mode) && st.st_uid == geteuid();
 }
 
+// On macOS only F_FULLFSYNC makes the drive write its cache; fsync does not.
+int syncToDisk(int fd)
+{
+#ifdef __APPLE__
+    return fcntl(fd, F_FULLFSYNC) == -1 ? -1 : 0;
+#else
+    return fsync(fd);
+#endif
+}
+
 void flushFile(int fd, const std::string &path)
 {
-    if (fsync(fd)) fail("Flush " + path);
+    if (syncToDisk(fd)) fail("Flush " + path);
 }
 
 FileStatus statusOf(int fd, const std::string &path)
@@ -211,8 +248,9 @@ void keepAccess(const std::string &name, int original, int temporary)
     const uid_t owner = geteuid() == 0 ? st.st_uid : fresh.st_uid;
     if ((fresh.st_uid != owner || fresh.st_gid != st.st_gid) && fchown(temporary, owner, st.st_gid))
         fail("Cannot save " + name + " with its group (id " + std::to_string(st.st_gid) +
-             ") kept: you are not a member of that group. Ask an administrator to add you to it, or the file's owner to "
-             "change its group");
+             ") kept: you are not a member of that group. " +
+             (st.st_uid == geteuid() ? "You own the file: change its group to one of yours, or ask an administrator to add you to it"
+                                     : "Ask an administrator to add you to it, or the file's owner to change its group"));
     if (fchmod(temporary, st.st_mode & 07777)) fail("Keep permissions of " + name);
 #ifdef __linux__
     constexpr const char *attribute = "system.posix_acl_access";
@@ -231,22 +269,18 @@ void keepAccess(const std::string &name, int original, int temporary)
 }
 
 // rename() replaces atomically. A failing folder flush only weakens durability across a power
-// loss after the save has happened, so it is printed instead of thrown.
-void publish(const fs::path &temporary, const fs::path &target, bool)
+// loss after the save has happened, so it is printed instead of thrown. Clears `temporary` once
+// it is published.
+void publish(fs::path &temporary, const fs::path &target, bool)
 {
     Descriptor folder(open(target.parent_path().c_str(), O_RDONLY | O_DIRECTORY | O_CLOEXEC),
                       "Open folder of " + target.string());
     if (rename(temporary.c_str(), target.c_str())) fail("Replace " + target.string());
-    if (fsync(folder.fd))
+    temporary.clear();
+    if (syncToDisk(folder.fd))
         std::fprintf(stderr, "ROOM: saved %s, but flushing its folder failed: %s\n", target.c_str(), std::strerror(errno));
 }
 #endif
-
-// Hidden siblings carry a marker no user picks: .<name>.room-lock and .<name>.room-safe-save-<pid>-<n>.
-fs::path sibling(const fs::path &target, const std::string &suffix)
-{
-    return target.parent_path() / fs::u8path("." + target.filename().u8string() + suffix);
-}
 
 const std::string temporaryMarker = ".room-safe-save-";
 
@@ -345,19 +379,21 @@ struct TemporaryStream final : kj::OutputStream {
     }
 };
 
+FileRevision revisionOf(const fs::path &file, const std::string &name)
+{
+    const Descriptor opened(openFile(file, O_RDONLY), "Open " + name);
+    return statusOf(opened.fd, name).revision;
+}
+
 } // namespace
 
-fs::path savedFile(const std::string &path) { return fs::weakly_canonical(fs::absolute(fs::u8path(path))); }
+fs::path savedFile(const std::string &path) { return fs::weakly_canonical(fs::absolute(fs::path(path))); }
 
-FileRevision fileRevision(const std::string &path)
-{
-    const Descriptor file(openFile(fs::u8path(path), O_RDONLY), "Open " + path);
-    return statusOf(file.fd, path).revision;
-}
+FileRevision fileRevision(const std::string &path) { return revisionOf(fs::path(path), path); }
 
 std::vector<std::uint8_t> readFile(const std::string &path, FileRevision &revision)
 {
-    const Descriptor file(openFile(fs::u8path(path), O_RDONLY), "Open " + path);
+    const Descriptor file(openFile(fs::path(path), O_RDONLY), "Open " + path);
     revision = statusOf(file.fd, path).revision;
     std::vector<std::uint8_t> bytes(static_cast<std::size_t>(revision.size));
     for (std::size_t done = 0; done < bytes.size();) {
@@ -379,6 +415,12 @@ FileRevision safeSave(const std::string &path, const std::function<void(kj::Outp
         throw std::runtime_error("Cannot save " + name + ": the folder " + target.parent_path().u8string() + " does not exist");
 
     WriterLock lock(target, lockTimeout);
+#ifdef _WIN32
+    // Left by a replace that failed partway (see publish) and may hold the only old content.
+    if (const fs::path backup = sibling(target, ".room-backup"); fs::exists(backup))
+        throw std::runtime_error("Cannot save " + name + ": " + backup.u8string() +
+                                 " is left over from an earlier save; check it and move it away first");
+#endif
     removeStaleTemporaries(target);
 
     std::optional<Descriptor> original;
@@ -408,9 +450,8 @@ FileRevision safeSave(const std::string &path, const std::function<void(kj::Outp
     original.reset(); // ReplaceFileW needs the target closed
 
     publish(tmp.path, target, replacing);
-    tmp.path.clear();
     try {
-        return fileRevision(name);
+        return revisionOf(target, name);
     } catch (const std::exception &e) {
         throw std::runtime_error(name + " was saved, but reading its revision back failed: " + e.what());
     }
