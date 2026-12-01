@@ -53,6 +53,8 @@ public:
     std::string searchDescription() const;
 
 private:
+    // The key a reference is stored and found under: 1.0 files name the cell, so .sym is added.
+    static std::string storedName(const std::string &reference, bool oldFormat);
     std::string path(const std::string &reference) const;
     XschemSymbol read(const std::vector<std::string> &records, bool oldFormat);
 
