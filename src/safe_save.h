@@ -16,6 +16,9 @@ using FileRevision = std::array<unsigned char, 32>;
 /// Hash the bytes currently on disk. Throws if the file cannot be read.
 FileRevision fileRevision(const std::string &path);
 
+/// The revision of bytes already read, for callers that keep the bytes they opened.
+FileRevision bytesRevision(kj::ArrayPtr<const kj::byte> bytes);
+
 /*!
  * Replace `path` with `bytes` (a framed ROOM message: plain, ROOMZ zlib or ROOMZ zstd).
  *

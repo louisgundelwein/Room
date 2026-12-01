@@ -391,6 +391,13 @@ FileRevision fileRevision(const std::string &path)
     return hash.finish();
 }
 
+FileRevision bytesRevision(kj::ArrayPtr<const kj::byte> bytes)
+{
+    Sha256 hash;
+    hash.update(bytes.begin(), bytes.size());
+    return hash.finish();
+}
+
 FileRevision safeSave(const std::string &path, kj::ArrayPtr<const kj::byte> bytes,
                       const std::optional<FileRevision> &expected,
                       const std::function<void(const std::string &temporary)> &validate,
