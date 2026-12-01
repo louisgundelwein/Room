@@ -3,6 +3,7 @@
 #include "compact_codec.h"
 #include "database.h"
 #include "object_ids.h"
+#include "room_json_io.h"
 #include "serialization.h"
 
 #include <capnp/message.h>
@@ -289,6 +290,45 @@ void databaseRoundTrip(const std::filesystem::path &dir)
     }
 }
 
+// Review: room-json is the git-friendly on-disk format of schematic and symbol views
+// (the Xschem bridge saves and loads it), so ids must survive it too.
+void jsonRoundTrip(const std::filesystem::path &dir)
+{
+    room::Database db;
+    auto &view = db.lib().getOrCreateCell("top").getOrCreateContent(room::ViewType::Schematic);
+    view.block().shapes().push_back(rect(1, 0, 0, 0));
+    view.block().instances().emplace_back("res", room::Transform{});
+    view.block().nets().emplace_back("n1", room::SigType::Signal);
+    view.block().setHighestId(9);
+    room::assignMissingObjectIds(view.block());
+    const auto path = (dir / "top.schematic.json").string();
+    require(room::RoomJsonIo::exportToFile(db, "top", room::ViewType::Schematic, path).ok, "JSON export failed");
+    room::Database back;
+    require(room::RoomJsonIo::importFromFile(path, back).ok, "JSON import failed");
+    const auto &block = back.lib().cells()[0].contents()[0].block();
+    require(block.shapes()[0].id() == 10 && block.instances()[0].id() == 11 && block.nets()[0].id() == 12,
+            "Ids lost through room-json");
+    require(block.highestId() == 12, "Highest id lost through room-json");
+    std::cout << "PASS ids survive room-json\n";
+}
+
+// Review: visitLayoutFile is a read path (the KLayout reader uses it); it must not report id 0
+// for shapes that have an id in a compact file.
+void visitorIds(const std::filesystem::path &dir)
+{
+    room::Database db;
+    auto &view = db.lib().getOrCreateCell("top").getOrCreateContent(room::ViewType::Layout);
+    view.block().shapes().push_back(rect(1, 0, 0, 3));
+    const auto path = (dir / "visit-compact.room").string();
+    db.saveToFile(path, room::ViewType::Layout);
+    std::uint64_t visited = 0;
+    room::LayoutVisitHandlers handlers;
+    handlers.onShape = [&](const std::string &, room::Shape shape) { visited = shape.id(); };
+    room::visitLayoutFile(path, handlers);
+    require(visited == 3, "visitLayoutFile dropped the shape id of a compact view");
+    std::cout << "PASS visitLayoutFile keeps compact shape ids\n";
+}
+
 } // namespace
 
 int main(int argc, char **argv)
@@ -302,6 +342,8 @@ int main(int argc, char **argv)
         repetitionRefused();
         duplicateOnRead();
         databaseRoundTrip(argv[1]);
+        jsonRoundTrip(argv[1]);
+        visitorIds(argv[1]);
         return 0;
     } catch (const std::exception &e) {
         std::cerr << "FAIL " << e.what() << '\n';
