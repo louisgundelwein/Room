@@ -5,6 +5,7 @@
 #include <filesystem>
 #include <functional>
 #include <optional>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -43,6 +44,19 @@ FileRevision fileRevision(const std::string &path);
 std::vector<std::uint8_t> readFile(const std::string &path, FileRevision &revision);
 
 /*!
+ * Thrown by safeSave() when the new file was published but a later step failed (reading its
+ * revision back, or on Windows removing the backup). `revision` is the published file's
+ * revision, or empty if it could not be read.
+ */
+struct SavedWithError : std::runtime_error {
+    std::optional<FileRevision> revision;
+    SavedWithError(const std::string &what, std::optional<FileRevision> published)
+        : std::runtime_error(what), revision(published)
+    {
+    }
+};
+
+/*!
  * Replace the file at `path` with what `write` writes to the stream it gets, so that the
  * file never holds half-written content. If `write` throws, the save is cancelled.
  *
@@ -52,11 +66,13 @@ std::vector<std::uint8_t> readFile(const std::string &path, FileRevision &revisi
  * read-only targets and targets with other hard links. Writes and flushes a hidden sibling
  * `.<name>.room-safe-save-<pid>-<n>`, then renames it over the target (POSIX, then flushes the
  * folder) or calls ReplaceFileW (Windows) with `.<name>.room-backup` as its backup, removed after
- * success and refused while left over. The replacement keeps group, mode bits and, on Linux,
- * the access ACL; its owner is the saver (root keeps the old owner). Windows keeps owner, ACL
+ * success and refused while left over. If Windows cannot give the new file the target's name
+ * after moving the old one away, the old file is moved back and the save fails; if that also
+ * fails, both files are kept and the error says which to rename. The replacement keeps group,
+ * mode bits and, on Linux, the access ACL; its owner is the saver (root keeps the old owner). Windows keeps owner, ACL
  * and attributes. Temporaries of crashed writers are removed. Any failure before the rename
  * throws and leaves the target untouched. Returns the revision of the published file, read
- * back after the rename; if that read fails, the error says the file was saved.
+ * back after the rename. Failures after the rename throw SavedWithError.
  */
 FileRevision safeSave(const std::string &path, const std::function<void(kj::OutputStream &)> &write,
                       const std::optional<FileRevision> &expected = {},

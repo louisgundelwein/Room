@@ -50,7 +50,13 @@ void Database::saveTrackedFile(const std::string &path, const std::function<void
 {
     const std::filesystem::path file = savedFile(path);
     const bool sameFile = m_origin && m_origin->file == file;
-    m_origin = Origin{file, safeSave(path, write, sameFile ? std::optional(m_origin->revision) : std::nullopt)};
+    try {
+        m_origin = Origin{file, safeSave(path, write, sameFile ? std::optional(m_origin->revision) : std::nullopt)};
+    } catch (const SavedWithError &e) {
+        // The file holds this Database's content. Without its revision the next save cannot be checked.
+        m_origin = e.revision ? std::optional(Origin{file, *e.revision}) : std::nullopt;
+        throw;
+    }
 }
 
 std::vector<std::uint8_t> Database::readTrackedFile(const std::string &path)

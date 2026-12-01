@@ -53,7 +53,9 @@ public:
     void                                                setFileSummary(FileSummary summary);
 
     /*! Write through safeSave(). Saving back to the file this Database was loaded from or last
-     *  saved to is refused with "Save conflict" if that file was changed or removed since. */
+     *  saved to is refused with "Save conflict" if that file was changed or removed since. A save
+     *  that throws SavedWithError still counts as saved; if the revision is unknown, the next save
+     *  is not checked. */
     void                                                saveToFile(const std::string &path, ViewType fileView, SaveOptions options = {});
     static Database                                     loadFromFile(const std::string &path);
 
