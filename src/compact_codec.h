@@ -125,6 +125,8 @@ bool compactBlockHasGeometry(schema::CompactBlock::Reader reader);
 
 /*!****************************************************************************************
  * \brief Yields compact shapes one at a time, without storing the block.
+ *
+ * Shapes carry their object ids. Layers that store ids ignore hooks and emit every shape.
  * \param reader  CompactBlock reader from disk.
  * \param emit    Called once per decoded shape. The shape is not retained.
  *****************************************************************************************/

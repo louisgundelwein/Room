@@ -101,7 +101,7 @@ struct CompactLayerShapes {
   class Pipeline;
 
   struct _capnpPrivate {
-    CAPNP_DECLARE_STRUCT_HEADER(c0854c926e42f5d8, 1, 22)
+    CAPNP_DECLARE_STRUCT_HEADER(c0854c926e42f5d8, 1, 23)
     #if !CAPNP_LITE
     static constexpr ::capnp::_::RawBrandedSchema const* brand() { return &schema->defaultBrand; }
     #endif  // !CAPNP_LITE
@@ -772,6 +772,9 @@ public:
   inline bool hasRectCoordsPacked() const;
   inline  ::capnp::Data::Reader getRectCoordsPacked() const;
 
+  inline bool hasShapeIds() const;
+  inline  ::capnp::List< ::uint64_t,  ::capnp::Kind::PRIMITIVE>::Reader getShapeIds() const;
+
 private:
   ::capnp::_::StructReader _reader;
   template <typename, ::capnp::Kind>
@@ -970,6 +973,14 @@ public:
   inline  ::capnp::Data::Builder initRectCoordsPacked(unsigned int size);
   inline void adoptRectCoordsPacked(::capnp::Orphan< ::capnp::Data>&& value);
   inline ::capnp::Orphan< ::capnp::Data> disownRectCoordsPacked();
+
+  inline bool hasShapeIds();
+  inline  ::capnp::List< ::uint64_t,  ::capnp::Kind::PRIMITIVE>::Builder getShapeIds();
+  inline void setShapeIds( ::capnp::List< ::uint64_t,  ::capnp::Kind::PRIMITIVE>::Reader value);
+  inline void setShapeIds(::kj::ArrayPtr<const  ::uint64_t> value);
+  inline  ::capnp::List< ::uint64_t,  ::capnp::Kind::PRIMITIVE>::Builder initShapeIds(unsigned int size);
+  inline void adoptShapeIds(::capnp::Orphan< ::capnp::List< ::uint64_t,  ::capnp::Kind::PRIMITIVE>>&& value);
+  inline ::capnp::Orphan< ::capnp::List< ::uint64_t,  ::capnp::Kind::PRIMITIVE>> disownShapeIds();
 
 private:
   ::capnp::_::StructBuilder _builder;
@@ -2775,6 +2786,44 @@ inline void CompactLayerShapes::Builder::adoptRectCoordsPacked(
 inline ::capnp::Orphan< ::capnp::Data> CompactLayerShapes::Builder::disownRectCoordsPacked() {
   return ::capnp::_::PointerHelpers< ::capnp::Data>::disown(_builder.getPointerField(
       ::capnp::bounded<21>() * ::capnp::POINTERS));
+}
+
+inline bool CompactLayerShapes::Reader::hasShapeIds() const {
+  return !_reader.getPointerField(
+      ::capnp::bounded<22>() * ::capnp::POINTERS).isNull();
+}
+inline bool CompactLayerShapes::Builder::hasShapeIds() {
+  return !_builder.getPointerField(
+      ::capnp::bounded<22>() * ::capnp::POINTERS).isNull();
+}
+inline  ::capnp::List< ::uint64_t,  ::capnp::Kind::PRIMITIVE>::Reader CompactLayerShapes::Reader::getShapeIds() const {
+  return ::capnp::_::PointerHelpers< ::capnp::List< ::uint64_t,  ::capnp::Kind::PRIMITIVE>>::get(_reader.getPointerField(
+      ::capnp::bounded<22>() * ::capnp::POINTERS));
+}
+inline  ::capnp::List< ::uint64_t,  ::capnp::Kind::PRIMITIVE>::Builder CompactLayerShapes::Builder::getShapeIds() {
+  return ::capnp::_::PointerHelpers< ::capnp::List< ::uint64_t,  ::capnp::Kind::PRIMITIVE>>::get(_builder.getPointerField(
+      ::capnp::bounded<22>() * ::capnp::POINTERS));
+}
+inline void CompactLayerShapes::Builder::setShapeIds( ::capnp::List< ::uint64_t,  ::capnp::Kind::PRIMITIVE>::Reader value) {
+  ::capnp::_::PointerHelpers< ::capnp::List< ::uint64_t,  ::capnp::Kind::PRIMITIVE>>::set(_builder.getPointerField(
+      ::capnp::bounded<22>() * ::capnp::POINTERS), value);
+}
+inline void CompactLayerShapes::Builder::setShapeIds(::kj::ArrayPtr<const  ::uint64_t> value) {
+  ::capnp::_::PointerHelpers< ::capnp::List< ::uint64_t,  ::capnp::Kind::PRIMITIVE>>::set(_builder.getPointerField(
+      ::capnp::bounded<22>() * ::capnp::POINTERS), value);
+}
+inline  ::capnp::List< ::uint64_t,  ::capnp::Kind::PRIMITIVE>::Builder CompactLayerShapes::Builder::initShapeIds(unsigned int size) {
+  return ::capnp::_::PointerHelpers< ::capnp::List< ::uint64_t,  ::capnp::Kind::PRIMITIVE>>::init(_builder.getPointerField(
+      ::capnp::bounded<22>() * ::capnp::POINTERS), size);
+}
+inline void CompactLayerShapes::Builder::adoptShapeIds(
+    ::capnp::Orphan< ::capnp::List< ::uint64_t,  ::capnp::Kind::PRIMITIVE>>&& value) {
+  ::capnp::_::PointerHelpers< ::capnp::List< ::uint64_t,  ::capnp::Kind::PRIMITIVE>>::adopt(_builder.getPointerField(
+      ::capnp::bounded<22>() * ::capnp::POINTERS), kj::mv(value));
+}
+inline ::capnp::Orphan< ::capnp::List< ::uint64_t,  ::capnp::Kind::PRIMITIVE>> CompactLayerShapes::Builder::disownShapeIds() {
+  return ::capnp::_::PointerHelpers< ::capnp::List< ::uint64_t,  ::capnp::Kind::PRIMITIVE>>::disown(_builder.getPointerField(
+      ::capnp::bounded<22>() * ::capnp::POINTERS));
 }
 
 inline bool CompactBlock::Reader::hasLayerShapes() const {

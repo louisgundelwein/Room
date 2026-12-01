@@ -52,13 +52,16 @@ struct VisitedInstance {
     std::int64_t rowX = 0;
     std::vector<Point> offsets;
     std::vector<Property> properties;
+    std::uint64_t id = 0; // object id; 0 = none (object_ids.h)
 };
 
 /*!****************************************************************************************
  * \brief Callbacks for a two-pass layout walk. onCell runs for every cell first.
  *
  * Geometry is taken from the verbose block when that block has shapes or placements,
- * and from the compact block otherwise. Shapes are handed over one at a time.
+ * and from the compact block otherwise. Shapes are handed over one at a time, with their
+ * object ids. Compact layers that store ids hand every shape to onShape, never to the
+ * repetition receivers, because those have no place for member ids.
  *****************************************************************************************/
 struct LayoutVisitHandlers {
     std::function<void(const std::string &libName, const std::vector<Property> &libProperties)> onFile;

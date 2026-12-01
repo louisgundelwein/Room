@@ -111,6 +111,12 @@ struct CompactLayerShapes {
 
   # Zigzag-varint packed rectCoords (llx,lly,urx,ury…). When non-empty, preferred over list @1.
   rectCoordsPacked @22 :Data;
+
+  # Object ids, one per shape in decode order (Block.Shape.id). Empty means every id is 0.
+  # Decode order is part of the format: loose rects, rect arrays (each row by row, columns
+  # within a row), rect groups, loose polygons, polygon repeats, loose paths (arcs included),
+  # path repeats, texts; each kind in list order. Readers and writers must keep it.
+  shapeIds @23 :List(UInt64);
 }
 
 struct CompactBlock {
