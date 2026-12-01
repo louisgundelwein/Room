@@ -188,6 +188,35 @@ if(ROOM_BUILD_TESTS)
         TIMEOUT 30
     )
 
+    set(_xschem_library "${CMAKE_SOURCE_DIR}/tests/fixtures/xschem_library")
+    add_executable(xschem_symbol_pins tests/xschem_symbol_pins.cpp)
+    target_link_libraries(xschem_symbol_pins PRIVATE room_utils)
+    add_test(
+        NAME xschem_symbol_pins
+        COMMAND xschem_symbol_pins "${_xschem_library}" "${_ctest_out}/xschem_symbol_pins"
+    )
+    set_tests_properties(xschem_symbol_pins PROPERTIES LABELS "room;xschem" TIMEOUT 30)
+
+    add_executable(xschem_wire_junctions tests/xschem_wire_junctions.cpp)
+    target_link_libraries(xschem_wire_junctions PRIVATE room_utils)
+    add_test(NAME xschem_wire_junctions COMMAND xschem_wire_junctions)
+    set_tests_properties(xschem_wire_junctions PROPERTIES LABELS "room;xschem" TIMEOUT 30)
+
+    if(ROOM_BUILD_EXAMPLES)
+        if(WIN32)
+            set(_xschem_library_path "${_xschem_library}/devices\\;${_xschem_library}")
+        else()
+            set(_xschem_library_path "${_xschem_library}/devices:${_xschem_library}")
+        endif()
+        add_test(
+            NAME xschem_to_room_library_path
+            COMMAND xschem_to_room --library-path "${_xschem_library_path}"
+                    "${CMAKE_SOURCE_DIR}/examples/xschem_to_room/data/test.sch"
+                    "${_ctest_out}/xschem_to_room_library_path.schematic.room"
+        )
+        set_tests_properties(xschem_to_room_library_path PROPERTIES LABELS "room;xschem" TIMEOUT 30)
+    endif()
+
     add_test(
         NAME room_file_sniff
         COMMAND room_file_sniff
