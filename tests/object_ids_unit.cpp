@@ -249,6 +249,14 @@ void repetitionRefused(const std::filesystem::path &dir)
                       "has repetitions", "verbose and compact save of an id on a shape with repetitions");
     }
     std::cout << "PASS an id on a shape with repetitions is refused by verbose and compact saves\n";
+
+    // Assigning ids must not create the state a save refuses.
+    room::Block unassigned;
+    data.columns = 3;
+    unassigned.shapes().push_back(room::Shape(data));
+    room::assignMissingObjectIds(unassigned);
+    room::validateObjectIds(unassigned);
+    std::cout << "PASS assigning ids leaves a shape with repetitions saveable\n";
 }
 
 // A file whose ids repeat is refused on read (verbose and compact).
