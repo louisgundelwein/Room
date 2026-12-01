@@ -366,6 +366,20 @@ void jsonRoundTrip(const std::filesystem::path &dir)
         require(!result.ok && result.message.find(needle) != std::string::npos,
                 "Bad room-json ids not refused: " + result.message);
     }
+
+    // A save must refuse what a read refuses, or it writes a file that cannot be opened again.
+    room::Database bad;
+    auto &badView = bad.lib().getOrCreateCell("top").getOrCreateContent(room::ViewType::Schematic);
+    for (const char *name : {"a", "b"}) {
+        badView.block().nets().emplace_back(name, room::SigType::Signal);
+        badView.block().nets().back().setId(5);
+    }
+    const auto badPath = (dir / "duplicate.json").string();
+    std::filesystem::remove(badPath);
+    const auto saved = room::RoomJsonIo::exportToFile(bad, "top", room::ViewType::Schematic, badPath);
+    require(!saved.ok && saved.message.find("Duplicate object id 5") != std::string::npos,
+            "room-json save wrote duplicate ids: " + saved.message);
+    require(!std::filesystem::exists(badPath), "Refused room-json save left a file");
     std::cout << "PASS ids survive room-json exactly; files without ids carry no id keys; bad ids are refused\n";
 }
 
