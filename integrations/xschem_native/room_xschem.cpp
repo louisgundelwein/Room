@@ -1,5 +1,6 @@
 #include "room_xschem.h"
 #include "xschem_io.h"
+#include "xschem_format.h"
 #include "serialization.h"
 #include "layer_utils.h"
 #include "object_ids.h"
@@ -416,20 +417,28 @@ room::Shape withLayer(const room::Shape &s, uint32_t layer)
 }
 
 // One Xschem object converted the way xschem_to_room converts it, with exact attribute
-// values. The layer is named, since the scratch view's layer indices differ.
+// values; `withSymbols` for a view it read with a library path (instances as Xschem has them).
+// The layer is named, since the scratch view's layer indices differ.
 struct Fresh {
     std::optional<room::Shape> shape;
     std::optional<room::Instance> instance;
     room::LayerSpec layer;
 };
 
-Fresh convert(const Record &r, double dbuPerEditorUnit)
+Fresh convert(const Record &r, double dbuPerEditorUnit, bool withSymbols)
 {
     room::Cell cell("scratch");
     room::CellContent content(room::ViewType::Schematic);
     content.setDbuPerEditorUnit(dbuPerEditorUnit);
     std::vector<std::string> warnings;
-    room::xschem::importRecords({formatted(r)}, cell, content, warnings);
+    if (withSymbols) {
+        // Xschem sends references as it holds them, so no file_version 1.0 rule; a wire keeps its lab.
+        room::xschem::XschemNets asRead;
+        asRead.wires.assign(r.kind == 'N' ? 1 : 0, "");
+        room::xschem::importRecords({"v {xschem version=3.4.5 file_version=1.2}", formatted(r)}, cell, content, warnings, &asRead);
+    } else {
+        room::xschem::importRecords({formatted(r)}, cell, content, warnings);
+    }
     if (!warnings.empty()) throw std::runtime_error("Xschem object cannot be represented in ROOM: " + warnings.front());
     auto &block = content.block();
     Fresh out;
@@ -1121,6 +1130,7 @@ Plan plan(rx_document &doc)
     const auto &view = cell.contents()[doc.vi];
     const auto &old = view.block();
     const double dbu = room::effectiveDbuPerEditorUnit(view);
+    const bool withSymbols = hasProperty(view.properties(), room::xschem::kPropXschemSymbols);
     const bool compact = decode(doc.bytes, [&](auto root) { return !rawBlockSelected(schematicOf(root, doc)); });
     if (headers(doc.staged) != headers(doc.baseline))
         throw std::runtime_error("Schematic properties (version header and G/K/V/S/E/F sections) cannot be saved yet");
@@ -1231,7 +1241,7 @@ Plan plan(rx_document &doc)
                 return Fresh{memory.shape, memory.instance,
                              memory.shape ? view.layers().at(layerOf(*memory.shape)) : room::LayerSpec{}};
         }
-        auto now = convert(r, dbu);
+        auto now = convert(r, dbu, withSymbols);
         auto &props = now.instance ? now.instance->properties() : now.shape->properties();
         // Source wires already retain their order separately. Canonical lab attributes need
         // no native override; dropping a prior override lets disk undo restore their properties.
@@ -1245,7 +1255,7 @@ Plan plan(rx_document &doc)
         if (item.original || item.restored) {
             // The object as last saved: Xschem-derived keys follow the edit, all others stay.
             const auto &memory = doc.seen.at(item.id);
-            const auto before = convert(memory.record, dbu);
+            const auto before = convert(memory.record, dbu, withSymbols);
             const auto &current = now.instance ? memory.instance->properties() : memory.shape->properties();
             const auto &derived = before.instance ? before.instance->properties() : before.shape->properties();
             const bool symbolChanged = now.instance && r.text != memory.record.text;
