@@ -10,8 +10,12 @@
 #include "coord_scale.h"
 #include "xschem_format.h"
 #include "xschem_io.h"
+#include "xschem_symbols.h"
 
+#include <algorithm>
 #include <cctype>
+#include <filesystem>
+#include <stdexcept>
 
 namespace room {
 namespace {
@@ -37,6 +41,15 @@ std::string extensionFromPath(const std::string &path)
         ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
     }
     return ext;
+}
+
+// A sheet ROOM exported from Qucs: its instances name Qucs-mapped symbols, which are no Xschem
+// files, so it keeps nets from wires only.
+bool fromQucs(const std::vector<std::string> &records)
+{
+    return std::any_of(records.begin(), records.end(), [](const std::string &r) {
+        return r.rfind("C ", 0) == 0 && r.find("qucs.type=") != std::string::npos;
+    });
 }
 
 } // namespace
@@ -123,7 +136,31 @@ Database XschemImporter::importTextInto(Database db, const std::vector<std::stri
     content.setDbuPerEditorUnit(kXschemDbuPerEditorUnit);
     content.clearOpaquePayload();
 
-    xschem::importRecords(records, cell, content, m_warnings);
+    const bool readSymbols = m_options.libraryPath && viewType == ViewType::Schematic && !fromQucs(records);
+    try {
+        xschem::XschemNets nets;
+        if (readSymbols) {
+            namespace fs = std::filesystem;
+            const fs::path folder = sourcePath.empty() ? fs::current_path() : fs::absolute(sourcePath).parent_path();
+            xschem::XschemSymbols symbols(*m_options.libraryPath, folder.string());
+            nets = xschem::schematicNets(records, symbols, content.dbuPerEditorUnit());
+        }
+        xschem::importRecords(records, cell, content, m_warnings, nets.pins, nets.wireLabels);
+    } catch (const std::exception &error) {
+        m_errors.push_back(error.what());
+        return db;
+    }
+    // Compact geometry can reorder paths. Wire order decides which named net a pin on a crossing
+    // joins, so the exporter writes wires back in source order.
+    if (readSymbols) {
+        std::size_t wireIndex = 0;
+        for (Shape &shape : content.block().shapes()) {
+            const Shape::PathData *wire = shape.path();
+            if (wire && content.layers().at(wire->layerId).purpose == LayerPurpose::Wire) {
+                shape.properties().push_back({xschem::kPropWireIndex, std::to_string(wireIndex++)});
+            }
+        }
+    }
     if (!sourcePath.empty()) {
         content.properties().push_back({xschem::kPropSourcePath, sourcePath});
     }

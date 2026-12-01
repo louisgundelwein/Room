@@ -5,10 +5,8 @@
 #include <capnp/message.h>
 #include <capnp/serialize.h>
 #include <kj/io.h>
-#include <kj/std/iostream.h>
 
 #include <algorithm>
-#include <fstream>
 #include <stdexcept>
 #include <vector>
 
@@ -28,7 +26,8 @@ void Database::setFileSummary(FileSummary summary)
     m_fileView = m_fileSummary.view;
 }
 
-void Database::saveToFile(const std::string &path, ViewType fileView, SaveOptions options)
+FileRevision Database::saveToFile(const std::string &path, ViewType fileView, SaveOptions options,
+                                  const std::optional<FileRevision> &expected)
 {
     m_lib.recomputeAllBBoxes();
     m_lib.refreshIndex(fileView);
@@ -37,22 +36,18 @@ void Database::saveToFile(const std::string &path, ViewType fileView, SaveOption
     capnp::MallocMessageBuilder message;
     writeDatabase(message.initRoot<schema::Database>(), *this, options);
 
-    std::ofstream out(path, std::ios::binary);
-    if (!out) {
-        throw std::runtime_error("Cannot open file for writing: " + path);
-    }
-
+    std::vector<std::uint8_t> framed;
+    kj::Array<capnp::word> flat;
+    kj::ArrayPtr<const kj::byte> bytes;
     if (options.compressFile) {
-        const std::vector<std::uint8_t> framed = compressRoomMessage(message, options.compressLevel);
-        if (!out.write(reinterpret_cast<const char *>(framed.data()),
-                       static_cast<std::streamsize>(framed.size()))) {
-            throw std::runtime_error("Failed to write compressed ROOM file: " + path);
-        }
-        return;
+        framed = compressRoomMessage(message, options.compressLevel);
+        bytes = kj::arrayPtr(framed.data(), framed.size());
+    } else {
+        flat = capnp::messageToFlatArray(message);
+        bytes = flat.asBytes();
     }
-
-    kj::std::StdOutputStream kjOut(out);
-    capnp::writeMessage(kjOut, message);
+    // Publish only what reopens: a file this library cannot load must not replace a good one.
+    return safeSave(path, bytes, expected, [](const std::string &temporary) { (void)loadFromFile(temporary); });
 }
 
 Database Database::loadFromFile(const std::string &path)

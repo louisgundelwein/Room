@@ -12,6 +12,7 @@
 #include "pulse_params.h"
 #include "shape.h"
 #include "xschem_format.h"
+#include "xschem_symbols.h"
 
 #include "block.h"
 #include "em_model_netlist.h"
@@ -19,6 +20,7 @@
 
 #include <algorithm>
 #include <array>
+#include <charconv>
 #include <cctype>
 #include <cmath>
 #include <cstring>
@@ -27,6 +29,8 @@
 #include <iomanip>
 #include <limits>
 #include <optional>
+#include <set>
+#include <map>
 #include <sstream>
 #include <unordered_map>
 
@@ -956,24 +960,143 @@ std::uint32_t shapeLayerId(const Shape &shape)
     return 0;
 }
 
-void buildNetsFromWires(const std::vector<WireRec> &wires, Block &block)
+// Xschem's touch rule: a point on the segment, ends included.
+bool touches(const WireRec &wire, const PointKey &p)
 {
-    if (wires.empty()) {
-        return;
+    const __int128 cross = static_cast<__int128>(wire.x2 - wire.x1) * (p.y - wire.y1) -
+                           static_cast<__int128>(wire.y2 - wire.y1) * (p.x - wire.x1);
+    return cross == 0 && p.x >= std::min(wire.x1, wire.x2) && p.x <= std::max(wire.x1, wire.x2) &&
+           p.y >= std::min(wire.y1, wire.y2) && p.y <= std::max(wire.y1, wire.y2);
+}
+
+// Calls hit(i, w) for each points[i] and one wire w it lies on, per line through the point: wires
+// of one row (or column) that share a point overlap and are joined anyway. Horizontal and vertical
+// wires are swept per line; diagonal ones are rare and checked one by one.
+template <typename Hit>
+void forEachTouch(const std::vector<WireRec> &wires, const std::vector<PointKey> &points, Hit hit)
+{
+    struct Span {
+        std::int64_t from, to;
+        std::size_t wire;
+    };
+    using Ends = std::vector<std::pair<std::int64_t, std::size_t>>;
+    std::map<std::int64_t, std::vector<Span>> rows, columns;
+    std::map<std::int64_t, Ends> rowPoints, columnPoints;
+    std::vector<std::size_t> diagonals;
+    for (std::size_t i = 0; i < wires.size(); ++i) {
+        const WireRec &w = wires[i];
+        if (w.y1 == w.y2) rows[w.y1].push_back({std::min(w.x1, w.x2), std::max(w.x1, w.x2), i});
+        else if (w.x1 == w.x2) columns[w.x1].push_back({std::min(w.y1, w.y2), std::max(w.y1, w.y2), i});
+        else diagonals.push_back(i);
     }
+    for (std::size_t i = 0; i < points.size(); ++i) {
+        rowPoints[points[i].y].push_back({points[i].x, i});
+        columnPoints[points[i].x].push_back({points[i].y, i});
+    }
+    auto sweep = [&](std::vector<Span> &spans, Ends &ends) {
+        std::sort(spans.begin(), spans.end(), [](const Span &a, const Span &b) { return a.from < b.from; });
+        std::sort(ends.begin(), ends.end(), [](const auto &a, const auto &b) { return a.first < b.first; });
+        std::size_t next = 0;
+        const Span *reach = nullptr; // the started span reaching furthest
+        for (const auto &[position, point] : ends) {
+            for (; next < spans.size() && spans[next].from <= position; ++next)
+                if (!reach || spans[next].to > reach->to) reach = &spans[next];
+            if (reach && reach->to >= position) hit(point, reach->wire);
+        }
+    };
+    for (auto &[y, spans] : rows) sweep(spans, rowPoints[y]);
+    for (auto &[x, spans] : columns) sweep(spans, columnPoints[x]);
+    for (const std::size_t d : diagonals)
+        for (std::size_t i = 0; i < points.size(); ++i)
+            if (touches(wires[d], points[i])) hit(i, d);
+}
+
+// A made-up net name: Xschem's #netN or the converter's.
+bool madeUpLabel(const std::string &label)
+{
+    return label.rfind("#net", 0) == 0 || isAnonymousNetLabel(label);
+}
+
+// "(x, y)" in editor units, for messages.
+std::string pointText(const PointKey &p)
+{
+    std::ostringstream at;
+    writeCoord(at << '(', p.x);
+    writeCoord(at << ", ", p.y);
+    at << ')';
+    return at.str();
+}
+
+void buildNetsFromWires(const std::vector<WireRec> &wires, const std::vector<XschemPin> &pins, Block &block)
+{
     UnionFind uf;
     std::unordered_map<PointKey, std::string, PointKeyHash> rootLabels;
+    std::vector<PointKey> ends;
     for (const WireRec &wire : wires) {
         uf.unite({wire.x1, wire.y1}, {wire.x2, wire.y2});
+        ends.push_back({wire.x1, wire.y1});
+        ends.push_back({wire.x2, wire.y2});
+    }
+    forEachTouch(wires, ends, [&](std::size_t end, std::size_t wire) { uf.unite({wires[wire].x1, wires[wire].y1}, ends[end]); });
+    // Look labels up by final roots; a root taken before later unions may stop being one.
+    for (const WireRec &wire : wires) {
         if (!wire.label.empty()) {
             rootLabels[uf.find({wire.x1, wire.y1})] = wire.label;
         }
     }
     std::unordered_map<PointKey, std::vector<PointKey>, PointKeyHash> groups;
-    for (const WireRec &wire : wires) {
+    std::unordered_map<PointKey, std::pair<bool, std::size_t>, PointKeyHash> order; // per net: (unlabelled, first wire)
+    for (std::size_t i = 0; i < wires.size(); ++i) {
+        const WireRec &wire = wires[i];
         const PointKey root = uf.find({wire.x1, wire.y1});
         groups[root].push_back({wire.x1, wire.y1});
         groups[root].push_back({wire.x2, wire.y2});
+        auto &rank = order.try_emplace(root, true, i).first->second; // wires come in order: i is the first
+        rank.first = rank.first && (wire.label.empty() || madeUpLabel(wire.label));
+    }
+    std::vector<PointKey> pinKeys;
+    for (const XschemPin &pin : pins) pinKeys.push_back({pin.at.x, pin.at.y});
+    std::vector<std::optional<PointKey>> pinNet(pins.size());
+    std::vector<bool> onWire(pins.size());
+    forEachTouch(wires, pinKeys, [&](std::size_t pin, std::size_t wire) {
+        onWire[pin] = true;
+        const PointKey root = uf.find({wires[wire].x1, wires[wire].y1});
+        if (pinNet[pin] && !(*pinNet[pin] == root)) {
+            const auto label = [&](const PointKey &r) { const auto l = rootLabels.find(r); return l == rootLabels.end() ? std::string() : l->second; };
+            const std::string a = label(*pinNet[pin]), b = label(root);
+            if (!a.empty() && !b.empty() && a != b && !madeUpLabel(a) && !madeUpLabel(b)) {
+                throw std::runtime_error("A device pin at " + pointText(pinKeys[pin]) + " lies where wires of nets " + std::min(a, b) + " and " +
+                                         std::max(a, b) + " cross: a short Xschem also reports; move the pin or a wire");
+            }
+        }
+        if (!pinNet[pin] || order.at(root) < order.at(*pinNet[pin])) pinNet[pin] = root;
+    });
+    for (std::size_t i = 0; i < pins.size(); ++i) {
+        if (pinNet[i]) groups.at(*pinNet[i]).push_back(pinKeys[i]);
+    }
+    // Named pins on no wire, per point (in pin order): their instances and net names.
+    struct Meeting {
+        std::set<std::size_t> instances;
+        std::set<std::string> names;
+    };
+    std::vector<PointKey> meetingOrder;
+    std::unordered_map<PointKey, Meeting, PointKeyHash> meetings;
+    for (std::size_t i = 0; i < pins.size(); ++i) {
+        if (onWire[i] || pins[i].net.empty()) continue;
+        auto [it, added] = meetings.try_emplace(pinKeys[i]);
+        if (added) meetingOrder.push_back(pinKeys[i]);
+        it->second.instances.insert(pins[i].instance);
+        it->second.names.insert(pins[i].net);
+    }
+    std::vector<std::pair<PointKey, std::string>> pinNets; // (point, name) of nets made of pins alone
+    for (const PointKey &point : meetingOrder) {
+        const Meeting &m = meetings.at(point);
+        if (m.instances.size() < 2) continue;
+        if (m.names.size() > 1) {
+            throw std::runtime_error("Device pins at " + pointText(point) + " touch without a wire but are on nets " + *m.names.begin() +
+                                     " and " + *std::next(m.names.begin()) + ": a short Xschem also reports; move a pin or a label");
+        }
+        pinNets.emplace_back(point, *m.names.begin());
     }
     int anonymous = 0;
     for (auto &entry : groups) {
@@ -990,7 +1113,175 @@ void buildNetsFromWires(const std::vector<WireRec> &wires, Block &block)
         }
         block.nets().push_back(std::move(net));
     }
+    for (const auto &[point, name] : pinNets) {
+        Net net(name);
+        net.terms().emplace_back(name, 0, Point{point.x, point.y});
+        block.nets().push_back(std::move(net));
+    }
 }
+
+bool labelOrPinType(const std::string &type) { return type == "label" || type == "ipin" || type == "opin" || type == "iopin"; }
+
+class Netlister {
+public:
+    struct Instance {
+        std::string reference, name, type, lab;
+        std::vector<PointKey> at;
+        std::vector<std::string> pinNames;
+        std::vector<std::string> node; // empty = unnamed
+        bool ignored = false, shorted = false, passThrough = false;
+    };
+    struct Wire {
+        WireRec geometry;
+        bool ignored = false;
+        std::string node;
+    };
+
+    Netlister(std::vector<Instance> instances, std::vector<Wire> wires) : inst_(std::move(instances)), wire_(std::move(wires))
+    {
+        std::vector<PointKey> ends, pins;
+        std::vector<std::pair<std::size_t, std::size_t>> pinOf;
+        std::vector<WireRec> geometry;
+        for (const Wire &w : wire_) {
+            geometry.push_back(w.geometry);
+            ends.push_back({w.geometry.x1, w.geometry.y1});
+            ends.push_back({w.geometry.x2, w.geometry.y2});
+        }
+        for (std::size_t i = 0; i < inst_.size(); ++i) {
+            for (std::size_t p = 0; p < inst_[i].at.size(); ++p) {
+                pinsAt_[inst_[i].at[p]].push_back({i, p});
+                pins.push_back(inst_[i].at[p]);
+                pinOf.push_back({i, p});
+            }
+        }
+        wiresOf_.resize(inst_.size());
+        for (std::size_t i = 0; i < inst_.size(); ++i) wiresOf_[i].resize(inst_[i].at.size());
+        touching_.resize(wire_.size());
+        pinsOn_.resize(wire_.size());
+        forEachTouch(geometry, ends, [&](std::size_t end, std::size_t w) {
+            if (end / 2 == w) return;
+            touching_[end / 2].insert(w);
+            touching_[w].insert(end / 2);
+        });
+        forEachTouch(geometry, pins, [&](std::size_t pin, std::size_t w) {
+            pinsOn_[w].push_back(pinOf[pin]);
+            wiresOf_[pinOf[pin].first][pinOf[pin].second].push_back(w);
+        });
+    }
+
+    // Nets of every instance pin, in Xschem's order of naming.
+    void run()
+    {
+        for (std::size_t i = 0; i < inst_.size(); ++i) {
+            Instance &n = inst_[i];
+            if (n.ignored || n.at.empty() || !labelOrPinType(n.type)) continue;
+            if (n.lab.find("expr(") != std::string::npos || n.lab.find("expr_eng(") != std::string::npos)
+                throw std::runtime_error("Label " + n.name + " names its net with an expression (" + n.lab + "), which only Xschem can evaluate");
+            n.node[0] = n.lab;
+            if (n.lab.empty()) continue;
+            used_.insert(n.lab);
+            nameAttachedNets(i, 0);
+            nameAttachedInst(i, 0);
+        }
+        for (std::size_t k = 0; k < wire_.size(); ++k) {
+            if (wire_[k].ignored || !wire_[k].node.empty()) continue;
+            wire_[k].node = unnamed();
+            wirecheck(k);
+        }
+        for (std::size_t i = 0; i < inst_.size(); ++i) {
+            if (inst_[i].ignored) continue;
+            for (std::size_t p = 0; p < inst_[i].at.size(); ++p) {
+                if (!inst_[i].node[p].empty()) continue;
+                setNode(i, p, unnamed());
+                nameAttachedInst(i, p);
+            }
+        }
+    }
+
+    const std::vector<Instance> &instances() const { return inst_; }
+    const std::vector<Wire> &wires() const { return wire_; }
+
+private:
+    std::string unnamed()
+    {
+        do ++counter_; while (used_.count("net" + std::to_string(counter_)));
+        const std::string name = "#net" + std::to_string(counter_);
+        used_.insert(name);
+        return name;
+    }
+
+    // set_inst_node: a label or pin without a lab takes the name it gets (without '#').
+    void setNode(std::size_t i, std::size_t p, const std::string &name)
+    {
+        Instance &n = inst_[i];
+        n.node[p] = name;
+        used_.insert(name);
+        if (p == 0 && labelOrPinType(n.type) && n.lab.empty()) n.lab = name[0] == '#' ? name.substr(1) : name;
+    }
+
+    // name_attached_nets: unnamed wires touching pin p of instance i.
+    void nameAttachedNets(std::size_t i, std::size_t p)
+    {
+        for (const std::size_t w : wiresOf_[i][p]) {
+            if (wire_[w].ignored || !wire_[w].node.empty()) continue;
+            wire_[w].node = inst_[i].node[p];
+            wirecheck(w);
+        }
+    }
+
+    // name_attached_inst: unnamed pins of other instances on the point of pin p of instance i.
+    void nameAttachedInst(std::size_t i, std::size_t p)
+    {
+        for (const auto &[n, q] : pinsAt_[inst_[i].at[p]]) {
+            if (n == i || !inst_[n].node[q].empty()) continue;
+            setNode(n, q, inst_[i].node[p]);
+            instcheck(n, q);
+        }
+    }
+
+    // wirecheck: the name of wire k reaches the pins on it and the unnamed wires touching it.
+    void wirecheck(std::size_t k)
+    {
+        if (wire_[k].ignored) return;
+        for (const auto &[n, q] : pinsOn_[k]) {
+            if (!inst_[n].node[q].empty()) continue;
+            setNode(n, q, wire_[k].node);
+            instcheck(n, q);
+        }
+        for (const std::size_t w : touching_[k]) {
+            if (wire_[w].ignored || !wire_[w].node.empty()) continue;
+            wire_[w].node = wire_[k].node;
+            wirecheck(w);
+        }
+    }
+
+    // instcheck: a pass-through instance hands the name of pin p to its pins of the same name
+    // (all its pins when shorted).
+    void instcheck(std::size_t i, std::size_t p)
+    {
+        Instance &n = inst_[i];
+        if (n.ignored) return;
+        if (n.type == "bus_tap" && n.at.size() > 1 && p == 1)
+            throw std::runtime_error("Bus tap " + n.name + " is not supported: its net name depends on bus slicing only Xschem does");
+        if (!n.shorted && !n.passThrough) return;
+        for (std::size_t j = 0; j < n.at.size(); ++j) {
+            if (j == p || (!n.shorted && n.pinNames[j] != n.pinNames[p]) || !n.node[j].empty()) continue;
+            setNode(i, j, n.node[p]);
+            nameAttachedNets(i, j);
+            nameAttachedInst(i, j);
+        }
+    }
+
+    std::vector<Instance> inst_;
+    std::vector<Wire> wire_;
+    std::unordered_map<PointKey, std::vector<std::pair<std::size_t, std::size_t>>, PointKeyHash> pinsAt_;
+    std::vector<std::vector<std::vector<std::size_t>>> wiresOf_; // per instance and pin: wires it lies on
+    std::vector<std::set<std::size_t>> touching_;                 // per wire: wires touching it
+    std::vector<std::vector<std::pair<std::size_t, std::size_t>>> pinsOn_; // per wire: (instance, pin) on it
+    std::set<std::string> used_;
+    int counter_ = 0;
+};
+
 
 void parseVersionRecord(const std::string &raw, SourceInfo &info)
 {
@@ -1689,6 +1980,126 @@ void writeComponentRecord(std::ostream &out, const Instance &inst)
     out << ' ';
     writeCoord(out, inst.transform().y);
     out << ' ' << rotate << ' ' << mirror << ' ' << formatAttrBlock(inst.properties()) << '\n';
+}
+
+// Exact Xschem fields a native save stores on objects it writes (xschem.native.attributes and
+// its companions), so they read back as Xschem staged them. Only native saves create them.
+const std::string *nativeAttributes(const std::vector<Property> &props)
+{
+    return findProperty(props, "xschem.native.attributes");
+}
+
+// Native fields are a group: a missing companion is corrupt input, not a default.
+const std::string &requiredNativeProperty(const std::vector<Property> &props, const char *name)
+{
+    const std::string *value = findProperty(props, name);
+    if (value == nullptr) {
+        throw std::runtime_error(std::string("Incomplete native Xschem fields: missing ") + name);
+    }
+    return *value;
+}
+
+// Shortest text that reads back as the same double.
+std::string exactNumber(double value)
+{
+    char buffer[64];
+    const auto [end, status] = std::to_chars(buffer, buffer + sizeof buffer, value);
+    if (status != std::errc()) {
+        throw std::runtime_error("Cannot format Xschem number");
+    }
+    return std::string(buffer, end);
+}
+
+void writeCoords(std::ostream &out, const std::vector<Point> &points)
+{
+    for (const Point &p : points) {
+        out << ' ';
+        writeCoord(out, p.x);
+        out << ' ';
+        writeCoord(out, p.y);
+    }
+}
+
+// Writes a shape that carries native fields exactly as Xschem staged it; false when it has none.
+bool writeNativeShapeRecord(std::ostream &out, const Shape &shape)
+{
+    const std::vector<Property> &props = shape.properties();
+    const std::string *attributes = nativeAttributes(props);
+    if (attributes == nullptr) {
+        return false;
+    }
+    const std::string &layer = requiredNativeProperty(props, "xschem.native.layer");
+    if (const Shape::PathData *path = shape.path(); path && findProperty(props, "geometry") == nullptr) {
+        out << 'L' << ' ' << layer;
+        writeCoords(out, path->points);
+    } else if (const Shape::RectData *rect = shape.rect()) {
+        out << 'B' << ' ' << layer;
+        writeCoords(out, {Point{rect->box.llx, rect->box.lly}, Point{rect->box.urx, rect->box.ury}});
+    } else if (const Shape::PolygonData *polygon = shape.polygon()) {
+        out << 'P' << ' ' << layer << ' ' << polygon->points.size();
+        writeCoords(out, polygon->points);
+    } else if (const Shape::TextData *text = shape.text()) {
+        out << 'T' << ' ' << '{' << text->text << '}';
+        writeCoords(out, {text->position});
+        out << ' ' << requiredNativeProperty(props, "xschem.native.rotate") << ' '
+            << requiredNativeProperty(props, "xschem.native.flip") << ' '
+            << requiredNativeProperty(props, "xschem.native.sizeX") << ' '
+            << requiredNativeProperty(props, "xschem.native.sizeY");
+    } else {
+        Shape::ArcData arc;
+        if (const Shape::ArcData *stored = shape.arc()) {
+            arc = *stored;
+        } else {
+            arc.radius = std::stod(requiredNativeProperty(props, "arc.radius"));
+            arc.startAngle = std::stod(requiredNativeProperty(props, "arc.startAngle"));
+            arc.endAngle = std::stod(requiredNativeProperty(props, "arc.endAngle"));
+            arc.center = {std::stoll(requiredNativeProperty(props, "arc.centerX")),
+                          std::stoll(requiredNativeProperty(props, "arc.centerY"))};
+        }
+        if (findProperty(props, "xschem.native.angles") == nullptr) {
+            normalizeArcAnglesForXschem(arc.startAngle, arc.endAngle);
+        }
+        out << 'A' << ' ' << layer;
+        for (const double value : {dbuToEditorUnits(arc.center.x, g_dbuPerEditorUnit),
+                                   dbuToEditorUnits(arc.center.y, g_dbuPerEditorUnit), arc.radius, arc.startAngle,
+                                   arc.endAngle}) {
+            out << ' ' << exactNumber(value);
+        }
+    }
+    out << " {" << *attributes << "}\n";
+    return true;
+}
+
+// The Xschem symbol reference of an instance: the one a native save kept, else its cell name.
+const std::string &xschemSymbol(const Instance &inst)
+{
+    const std::string *native = findProperty(inst.properties(), "editor.xschem.symbol");
+    return native ? *native : inst.cellName();
+}
+
+// An instance with native fields, exactly as Xschem staged it.
+void writeNativeComponentRecord(std::ostream &out, const Instance &inst, const std::string &attributes)
+{
+    int rotate = 0;
+    int mirror = 0;
+    xschemFromOrient(inst.transform().orient, rotate, mirror);
+    out << 'C' << " {" << xschemSymbol(inst) << '}';
+    writeCoords(out, {Point{inst.transform().x, inst.transform().y}});
+    out << ' ' << rotate << ' ' << mirror << " {" << attributes << "}\n";
+}
+
+// An instance as stored, without the fields the importer derives (core.primitive) or that only
+// tools read (editor.*, xschem.native.*).
+void writeStoredComponentRecord(std::ostream &out, const Instance &inst)
+{
+    Instance stored(xschemSymbol(inst), inst.transform());
+    for (const Property &prop : inst.properties()) {
+        if (prop.name != "core.primitive" && prop.name.rfind("editor.", 0) != 0 &&
+            prop.name.rfind("xschem.native.", 0) != 0) {
+            stored.properties().push_back(prop);
+        }
+    }
+    writeComponentRecord(out, stored);
 }
 
 std::string toLowerAscii(std::string value)
@@ -2526,8 +2937,187 @@ std::vector<std::string> readRecords(const std::string &path, std::vector<std::s
     return readRecordsFromText(buffer.str(), errors);
 }
 
+Record parseRecord(const std::string &raw)
+{
+    Record r;
+    std::size_t pos = 0;
+    while (pos < raw.size() && std::isspace(static_cast<unsigned char>(raw[pos]))) {
+        ++pos;
+    }
+    if (pos == raw.size()) {
+        throw std::runtime_error("Empty Xschem record");
+    }
+    r.kind = raw[pos++];
+    const auto braced = [&]() {
+        std::string token;
+        if (!extractBracedToken(raw, pos, token)) {
+            throw std::runtime_error(std::string("Unterminated string in Xschem ") + r.kind + " record");
+        }
+        return token.substr(1, token.size() - 2);
+    };
+    const auto number = [&]() {
+        double value = 0;
+        if (!readDoubleToken(raw, pos, value)) {
+            throw std::runtime_error(std::string("Missing number in Xschem ") + r.kind + " record");
+        }
+        return value;
+    };
+    const auto integer = [&]() {
+        int value = 0;
+        if (!readIntToken(raw, pos, value)) {
+            throw std::runtime_error(std::string("Missing integer in Xschem ") + r.kind + " record");
+        }
+        return value;
+    };
+    if (std::string("vGKVSEF").find(r.kind) != std::string::npos) {
+        r.attributes = braced();
+        return r;
+    }
+    int count = 0;
+    switch (r.kind) {
+    case 'C': case 'T': r.text = braced(); count = 2; break;
+    case 'N': count = 4; break;
+    case 'L': case 'B': r.layer = integer(); count = 4; break;
+    case 'A': r.layer = integer(); count = 5; break;
+    case 'P':
+        r.layer = integer();
+        count = integer();
+        if (count < 2 || count > 1000000) {
+            throw std::runtime_error("Invalid Xschem polygon size");
+        }
+        count *= 2;
+        break;
+    default: throw std::runtime_error(std::string("Unsupported Xschem record ") + r.kind);
+    }
+    for (int i = 0; i < count; ++i) {
+        r.values.push_back(number());
+    }
+    if (r.kind == 'C' || r.kind == 'T') {
+        r.rotation = integer();
+        r.flip = integer();
+    }
+    if (r.kind == 'T') {
+        r.values.push_back(number());
+        r.values.push_back(number());
+    }
+    r.attributes = braced();
+    return r;
+}
+
+std::string encodeString(const std::string &value)
+{
+    std::string out;
+    for (const char c : value) {
+        if (c == '\\' || c == '{' || c == '}') {
+            out += '\\';
+        }
+        out += c;
+    }
+    return out;
+}
+
+std::string decodeString(const std::string &value)
+{
+    std::string out;
+    for (std::size_t i = 0; i < value.size(); ++i) {
+        if (value[i] == '\\' && i + 1 < value.size()) {
+            ++i;
+        }
+        out += value[i];
+    }
+    return out;
+}
+
+std::vector<Property> parseAttributes(const std::string &encoded)
+{
+    std::vector<Property> props;
+    parseAttrBlock('{' + encoded + '}', props);
+    return props;
+}
+
+XschemNets schematicNets(const std::vector<std::string> &records, XschemSymbols &symbols, double dbuPerEditorUnit)
+{
+    auto value = [](const std::vector<Property> &props, const char *name) {
+        const std::string *v = findProperty(props, name);
+        return v ? *v : std::string();
+    };
+    auto ignored = [](const std::string &v) { return xschemTrue(v) || v == "open"; };
+    auto dbu = [&](double units) { return editorUnitsToDbu(units, dbuPerEditorUnit); };
+    bool oldFormat = true; // a file without file_version is 1.0 (read_xschem_file)
+    std::vector<Record> components;
+    std::vector<Netlister::Wire> wires;
+    for (std::size_t i = 0; i < records.size(); ++i) {
+        const std::string &raw = records[i];
+        if (raw.empty()) continue;
+        if (raw[0] == '[') { // a symbol embedded after its instance
+            std::vector<std::string> body;
+            for (++i; i < records.size() && records[i].rfind(']', 0) != 0; ++i) body.push_back(records[i]);
+            if (i == records.size()) throw std::runtime_error("Embedded Xschem symbol without closing ]");
+            if (components.empty()) continue; // Xschem skips a block with no instance before it
+            symbols.addEmbedded(components.back().text, body, oldFormat);
+            continue;
+        }
+        if (raw[0] == 'v') {
+            const std::string version = value(parseAttributes(parseRecord(raw).attributes), "file_version");
+            oldFormat = version.empty() || version == "1.0";
+        } else if (raw[0] == 'C') {
+            Record r = parseRecord(raw);
+            r.text = decodeString(r.text);
+            components.push_back(std::move(r));
+        } else if (raw[0] == 'N') {
+            const Record r = parseRecord(raw);
+            const auto props = parseAttributes(r.attributes);
+            wires.push_back({{dbu(r.values[0]), dbu(r.values[1]), dbu(r.values[2]), dbu(r.values[3]), value(props, "lab")},
+                             ignored(value(props, "spice_ignore")), {}});
+        }
+    }
+    std::vector<Netlister::Instance> instances;
+    for (const Record &c : components) {
+        Netlister::Instance n;
+        const auto props = parseAttributes(c.attributes);
+        n.reference = c.text;
+        n.name = value(props, "name");
+        const XschemSymbol *symbol = nullptr;
+        try {
+            symbol = symbols.find(c.text, oldFormat);
+        } catch (const std::exception &e) {
+            throw std::runtime_error("Instance " + n.name + " (symbol " + c.text + "): " + e.what());
+        }
+        if (!symbol)
+            throw std::runtime_error("Instance " + n.name + ": symbol " + c.text + " not found (" + symbols.searchDescription() + ")");
+        n.type = value(symbol->attributes, "type");
+        n.lab = value(props, "lab");
+        const std::string own = value(props, "spice_ignore"), shared = value(symbol->attributes, "spice_ignore");
+        n.ignored = ignored(own) || ignored(shared);
+        n.shorted = own == "short" || shared == "short";
+        std::set<std::string> names;
+        for (const auto &pin : symbol->pins) {
+            const auto [x, y] = placeSymbolPoint(pin.x, pin.y, c.values[0], c.values[1], c.rotation, c.flip);
+            n.at.push_back({dbu(x), dbu(y)});
+            n.pinNames.push_back(pin.name);
+            n.passThrough = !names.insert(pin.name).second || n.passThrough;
+        }
+        n.node.resize(n.at.size());
+        instances.push_back(std::move(n));
+    }
+    Netlister netlister(std::move(instances), std::move(wires));
+    netlister.run();
+    XschemNets nets;
+    for (std::size_t i = 0; i < netlister.instances().size(); ++i) {
+        const auto &n = netlister.instances()[i];
+        for (std::size_t p = 0; p < n.at.size(); ++p) nets.pins.push_back({Point{n.at[p].x, n.at[p].y}, i, n.node[p]});
+    }
+    const auto madeUp = [](const std::string &name) { return name.empty() || name[0] == '#'; };
+    for (const auto &w : netlister.wires()) {
+        const std::string &own = w.geometry.label;
+        nets.wireLabels.push_back(w.ignored || (madeUp(w.node) && madeUp(own)) ? own : w.node);
+    }
+    return nets;
+}
+
 void importRecords(const std::vector<std::string> &records, Cell &cell, CellContent &content,
-                   std::vector<std::string> &warnings)
+                   std::vector<std::string> &warnings, const std::vector<XschemPin> &pins,
+                   const std::vector<std::string> &wireLabels)
 {
     Block &block = content.block();
     block.instances().clear();
@@ -2569,6 +3159,9 @@ void importRecords(const std::vector<std::string> &records, Cell &cell, CellCont
         }
         case 'N': {
             WireRec wire = parseNetRecord(raw, warnings);
+            if (!wireLabels.empty()) {
+                wire.label = wireLabels.at(wires.size());
+            }
             wires.push_back(wire);
             Shape::PathData path;
             path.layerId = wireLayer;
@@ -2605,7 +3198,7 @@ void importRecords(const std::vector<std::string> &records, Cell &cell, CellCont
             break;
         }
     }
-    buildNetsFromWires(wires, block);
+    buildNetsFromWires(wires, pins, block);
     block.recomputeBBox();
     if (content.dbuPerEditorUnit() <= 0.0) {
         content.setDbuPerEditorUnit(g_dbuPerEditorUnit);
@@ -2614,11 +3207,17 @@ void importRecords(const std::vector<std::string> &records, Cell &cell, CellCont
     syncDualToolGraphProperties(block, content, GraphSyncDirection::FromXschemGraph);
 }
 
-void exportRecords(std::ostream &out, const Cell &cell, const CellContent &content)
+namespace {
+
+// Writes the records of exportRecords (native: of collectRecords) and, per record, the id of the
+// shape or instance it came from (0 for header and synthesized records).
+void writeRecords(std::ostream &out, std::vector<std::uint64_t> &ids, const Cell &cell, const CellContent &content,
+                  bool native)
 {
     CellContent working = content;
-    const bool fromQucs = working.sourceInfo().format() == "qucs" || working.sourceInfo().format() == "qucs_s"
-        || blockLooksQucsNative(working.block());
+    const std::string &format = working.sourceInfo().format();
+    const bool fromXschem = native && format == "xschem";
+    const bool fromQucs = format == "qucs" || format == "qucs_s" || (!fromXschem && blockLooksQucsNative(working.block()));
     if (fromQucs) {
         // Qucs diagram geometry is authoritative when opening in Xschem (fixes stale section.graph).
         syncDualToolGraphProperties(working.block(), working, GraphSyncDirection::FromQucsDiagram);
@@ -2631,10 +3230,13 @@ void exportRecords(std::ostream &out, const Cell &cell, const CellContent &conte
 
     PrimitiveResolver resolver;
     resolver.loadFromEnvironment();
-    canonicalizeBlockPrimitives(working.block(), &resolver);
-    propagateNetNames(working.block(), &resolver, g_dbuPerEditorUnit);
+    if (!fromXschem) {
+        canonicalizeBlockPrimitives(working.block(), &resolver);
+        propagateNetNames(working.block(), &resolver, g_dbuPerEditorUnit);
+    }
 
     writeVersionRecord(out, working.sourceInfo());
+    ids.push_back(0);
     if (working.viewType() == ViewType::Symbol && isAnalogLibControllerSymbol(cell.name())) {
         // Xschem applies type/format from K (not G) for netlist_commands.
         writeSectionRecord(out, 'G', "");
@@ -2643,6 +3245,7 @@ void exportRecords(std::ostream &out, const Cell &cell, const CellContent &conte
     } else {
         writeSectionRecord(out, 'G', "");
     }
+    ids.push_back(0);
 
     std::vector<Property> kProps;
     for (const Property &prop : working.properties()) {
@@ -2659,6 +3262,7 @@ void exportRecords(std::ostream &out, const Cell &cell, const CellContent &conte
     if (!kProps.empty()) {
         normalizeSubcircuitMetadata(kProps);
         out << 'K' << ' ' << formatAttrBlock(kProps) << '\n';
+        ids.push_back(0);
     }
 
     const std::string *sectionV = findProperty(working.properties(), std::string(kSectionPrefix) + "v");
@@ -2667,6 +3271,7 @@ void exportRecords(std::ostream &out, const Cell &cell, const CellContent &conte
     writeSectionRecord(out, 'V', sectionV ? *sectionV : "");
     writeSectionRecord(out, 'S', sectionS ? *sectionS : "");
     writeSectionRecord(out, 'E', sectionE ? *sectionE : "");
+    ids.insert(ids.end(), 3, 0);
 
     std::optional<std::string> graphRecord;
     if (fromQucs) {
@@ -2692,7 +3297,22 @@ void exportRecords(std::ostream &out, const Cell &cell, const CellContent &conte
 
     std::vector<Shape::PathData> wirePaths;
     std::vector<std::vector<Property>> wirePropsOwned;
+    std::vector<std::uint64_t> wireIds;
+    std::vector<const Shape *> orderedShapes;
     for (const Shape &shape : block.shapes()) {
+        orderedShapes.push_back(&shape);
+    }
+    // Wires in source order (kPropWireIndex): compact storage may have regrouped them.
+    std::stable_sort(orderedShapes.begin(), orderedShapes.end(), [](const Shape *a, const Shape *b) {
+        const std::string *left = findProperty(a->properties(), kPropWireIndex);
+        const std::string *right = findProperty(b->properties(), kPropWireIndex);
+        if (left == nullptr || right == nullptr) {
+            return left != nullptr && right == nullptr;
+        }
+        return std::stoull(*left) < std::stoull(*right);
+    });
+    for (const Shape *ordered : orderedShapes) {
+        const Shape &shape = *ordered;
         if (layerPurpose(working, shapeLayerId(shape)) != LayerPurpose::Wire) {
             continue;
         }
@@ -2700,6 +3320,7 @@ void exportRecords(std::ostream &out, const Cell &cell, const CellContent &conte
             if (path->points.size() >= 2) {
                 wirePaths.push_back(*path);
                 wirePropsOwned.push_back(shape.properties());
+                wireIds.push_back(shape.id());
             }
         }
     }
@@ -2715,12 +3336,23 @@ void exportRecords(std::ostream &out, const Cell &cell, const CellContent &conte
         }
     }
     for (std::size_t i = 0; i < wirePaths.size(); ++i) {
-        writeNetRecord(out, wirePaths[i], wirePropsOwned[i]);
+        if (const std::string *attributes = nativeAttributes(wirePropsOwned[i])) {
+            out << 'N';
+            writeCoords(out, {wirePaths[i].points[0], wirePaths[i].points[1]});
+            out << " {" << *attributes << "}\n";
+        } else {
+            writeNetRecord(out, wirePaths[i], wirePropsOwned[i]);
+        }
+        ids.push_back(wireIds[i]);
     }
 
     for (const Shape &shape : working.block().shapes()) {
         const LayerPurpose purpose = layerPurpose(working, shapeLayerId(shape));
         if (purpose == LayerPurpose::Wire) {
+            continue;
+        }
+        if (writeNativeShapeRecord(out, shape)) {
+            ids.push_back(shape.id());
             continue;
         }
         switch (shape.type()) {
@@ -2730,20 +3362,25 @@ void exportRecords(std::ostream &out, const Cell &cell, const CellContent &conte
             } else {
                 writeLineRecord(out, *shape.path());
             }
+            ids.push_back(shape.id());
             break;
         case Shape::Type::Text:
             writeTextRecord(out, *shape.text(), shape.properties());
+            ids.push_back(shape.id());
             break;
         case Shape::Type::Polygon:
             writePolygonRecord(out, *shape.polygon(), shape.properties());
+            ids.push_back(shape.id());
             break;
         case Shape::Type::Rect:
             if (purpose == LayerPurpose::Pin) {
                 writePinRecord(out, *shape.rect(), shape.properties());
+                ids.push_back(shape.id());
             }
             break;
         case Shape::Type::Arc:
             writeArcRecord(out, *shape.arc(), shape.properties());
+            ids.push_back(shape.id());
             break;
         default:
             break;
@@ -2760,7 +3397,10 @@ void exportRecords(std::ostream &out, const Cell &cell, const CellContent &conte
             || cell.find("launcher") != std::string::npos) {
             hasLauncher = true;
         }
-        if (fromQucs || instanceNeedsQucsExportRemap(inst)) {
+        ids.push_back(inst.id());
+        if (const std::string *attributes = nativeAttributes(inst.properties())) {
+            writeNativeComponentRecord(out, inst, *attributes);
+        } else if (fromQucs || (!fromXschem && instanceNeedsQucsExportRemap(inst))) {
             Instance exported = instanceForQucsExport(inst);
             if (const std::string *val = findProperty(exported.properties(), "value")) {
                 const std::string raw = extractWriteRawFile(*val);
@@ -2788,6 +3428,8 @@ void exportRecords(std::ostream &out, const Cell &cell, const CellContent &conte
                 }
             }
             writeComponentRecord(out, exported);
+        } else if (native) {
+            writeStoredComponentRecord(out, inst);
         } else {
             writeComponentRecord(out, inst);
         }
@@ -2799,6 +3441,7 @@ void exportRecords(std::ostream &out, const Cell &cell, const CellContent &conte
             if (storedLauncher->empty() || storedLauncher->back() != '\n') {
                 out << '\n';
             }
+            ids.push_back(0);
             hasLauncher = true;
         }
     }
@@ -2822,6 +3465,7 @@ void exportRecords(std::ostream &out, const Cell &cell, const CellContent &conte
         addProperty(launcher.properties(), "tclcommand",
                     "xschem raw_read $netlist_dir/" + waveRawFile + " " + rawType);
         writeComponentRecord(out, launcher);
+        ids.push_back(0);
     }
 
     if (graphRecord) {
@@ -2829,7 +3473,65 @@ void exportRecords(std::ostream &out, const Cell &cell, const CellContent &conte
         if (graphRecord->empty() || graphRecord->back() != '\n') {
             out << '\n';
         }
+        ids.push_back(0);
     }
+}
+
+} // namespace
+
+void exportRecords(std::ostream &out, const Cell &cell, const CellContent &content)
+{
+    std::vector<std::uint64_t> ids;
+    writeRecords(out, ids, cell, content, false);
+}
+
+std::vector<Record> collectRecords(const Cell &cell, const CellContent &content)
+{
+    std::ostringstream text;
+    std::vector<std::uint64_t> ids;
+    writeRecords(text, ids, cell, content, true);
+    std::vector<std::string> errors;
+    const std::vector<std::string> lines = readRecordsFromText(text.str(), errors);
+    if (!errors.empty()) {
+        throw std::runtime_error("Xschem export cannot be read back: " + errors.front());
+    }
+    if (lines.size() != ids.size()) {
+        throw std::logic_error("Xschem export wrote " + std::to_string(lines.size()) + " records for " +
+                               std::to_string(ids.size()) + " objects");
+    }
+    std::vector<Record> records;
+    records.reserve(lines.size());
+    for (std::size_t i = 0; i < lines.size(); ++i) {
+        records.push_back(parseRecord(lines[i]));
+        records.back().id = ids[i];
+    }
+    return records;
+}
+
+void formatRecord(std::ostream &out, const Record &r)
+{
+    out << r.kind;
+    if (std::string("vGKVSEF").find(r.kind) == std::string::npos) {
+        if (r.kind == 'C' || r.kind == 'T') {
+            out << " {" << r.text << '}';
+        }
+        if (std::string("LBAP").find(r.kind) != std::string::npos) {
+            out << ' ' << r.layer;
+        }
+        if (r.kind == 'P') {
+            out << ' ' << r.values.size() / 2;
+        }
+        for (std::size_t i = 0; i < r.values.size(); ++i) {
+            if (i == 2 && r.kind == 'T') {
+                out << ' ' << r.rotation << ' ' << r.flip;
+            }
+            out << ' ' << std::setprecision(12) << r.values[i];
+        }
+        if (r.kind == 'C') {
+            out << ' ' << r.rotation << ' ' << r.flip;
+        }
+    }
+    out << " {" << r.attributes << "}\n";
 }
 
 } // namespace room::xschem
