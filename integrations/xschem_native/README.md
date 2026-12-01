@@ -1,19 +1,21 @@
-# Direct Xschem adapter
+# Native Xschem adapter
 
-Private Linux prototype. Xschem opens one flat schematic cell of a `.room` file, edits it
-freely and saves it back. Other views, other cells and every field Xschem does not know
-stay as they were. Review 3 and its fixes: workspace `review3/`; history in `PROTOTYPE.md`.
+Xschem opens one flat schematic cell of a `.room` file, edits it freely and saves it back.
+Other views, other cells and every field Xschem does not know stay as they were. Linux only
+for now.
 
 Enable `ROOM_BUILD_XSCHEM_NATIVE=ON` to build `libroom_xschem.so` and install
-`room_xschem.h`. OpenSSL Crypto supplies SHA-256. The C header needs no C++ types.
+`room_xschem.h`. The C header needs no C++ types.
 
 ## Open
 
 `rx_open` keeps the original bytes and their hash. `rx_read` selects a schematic, checks
 that Xschem can represent it, gives every object without an id one in memory, and delivers
-callback-scoped records. Every C, N, L, B, P, A and T record carries a unique object id;
-the export must deliver exactly the view's shapes and instances (nothing omitted or
-synthesized). Ids with the top bit set are reserved and refuse open.
+callback-scoped records (`xschem::collectRecords`: the exporter's records, except that a view
+from Xschem skips the Qucs conversions and instances keep their stored attributes). Every C,
+N, L, B, P, A and T record carries a unique object id; the export must deliver exactly the
+view's shapes and instances (nothing omitted or synthesized). Ids with the top bit set are
+reserved and refuse open.
 
 Unsupported at open: hierarchy, ROOM-local/embedded/generated symbols, instance arrays,
 magnification, non-pin ROOM rectangles, multi-point paths, path caps, repeated shapes,
@@ -134,8 +136,9 @@ files (on open), Save As and new documents, and any object that would not reopen
 ## Validation and publication
 
 Publication goes through `room::safeSave` (sibling `.lock`, revision check, temporary file,
-fsync, rename). A compressed (ROOMZ) file is saved compressed, a plain one plain; the revision
-is the hash of the file bytes. Damaged or trailing ROOMZ data fails at open. It refuses read-only and hard-linked targets, gives up with an error after
+fsync, rename). A compressed (ROOMZ zlib or zstd) file is saved in the same frame, a plain one plain; the revision
+is the hash of the file bytes (SHA-256). Damaged ROOMZ data fails at open. Size and decode bounds
+for hostile files are not part of this adapter yet. It refuses read-only and hard-linked targets, gives up with an error after
 waiting 10 s for a lock another process holds, and removes temporaries of crashed writers. Inside the lock the temporary file must
 
 - decode, pass the open checks, and equal the planned objects, layers and nets;
@@ -178,12 +181,3 @@ two saves); pins on a wire's middle (added, dropped, another tool's term kept, a
 file's pin waiting for a save that touches its net, refusal without pins as loaded); graph
 boxes refused by name; restored objects and nets keeping
 hidden properties and newer-schema fields; the refreshed library index entry.
-
-## IHP compatibility fixtures
-
-`tests/fixtures/ihp-upstream` holds files written by IHP ROOM; `ihp_fixture_*` checks the fork
-reads them unchanged. Instance ids use field 13 and compact shape ids field 23, after IHP's fields.
-Binary output remains uncompressed by default for existing converters. ROOMZ input remains supported.
-
-Routine editor checks run on the core PR. Full corpus validation stays nightly/manual in
-`editor-corpus.yml`, using the complete pinned public suite including actual ROOM save/reopen.
