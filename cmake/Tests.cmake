@@ -199,6 +199,11 @@ if(ROOM_BUILD_TESTS)
              COMMAND xschem_wire_junctions "${_xschem_library}" "${_ctest_out}/xschem_wire_junctions")
     set_tests_properties(xschem_wire_junctions PROPERTIES LABELS "room;xschem" TIMEOUT 30)
 
+    add_executable(xschem_review_r2 tests/xschem_review_r2.cpp)
+    target_link_libraries(xschem_review_r2 PRIVATE room_utils)
+    add_test(NAME xschem_review_r2 COMMAND xschem_review_r2 "${_xschem_library}" "${_ctest_out}/xschem_review_r2")
+    set_tests_properties(xschem_review_r2 PROPERTIES LABELS "room;xschem;review" TIMEOUT 30)
+
     if(ROOM_BUILD_EXAMPLES)
         if(WIN32)
             set(_xschem_library_path "${_xschem_library}/devices\\;${_xschem_library}")
@@ -212,6 +217,15 @@ if(ROOM_BUILD_TESTS)
                     "${_ctest_out}/xschem_to_room_library_path.schematic.room"
         )
         set_tests_properties(xschem_to_room_library_path PROPERTIES LABELS "room;xschem" TIMEOUT 30)
+        # Review round 2: --library-path after the input must be refused, not taken as an output path.
+        add_test(
+            NAME xschem_to_room_library_path_after_input
+            COMMAND xschem_to_room "${CMAKE_SOURCE_DIR}/examples/xschem_to_room/data/test.sch"
+                    "${_ctest_out}/xschem_to_room_library_path_after_input.schematic.room"
+                    --library-path "${_xschem_library_path}"
+        )
+        set_tests_properties(xschem_to_room_library_path_after_input PROPERTIES
+            LABELS "room;xschem;review" TIMEOUT 30 WILL_FAIL TRUE)
         # An empty XSCHEM_LIBRARY_PATH counts as not set: symbols are not read.
         add_test(
             NAME xschem_to_room_empty_library_path
