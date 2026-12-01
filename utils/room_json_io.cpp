@@ -1,10 +1,12 @@
 #include "room_json_io.h"
 
 #include "room_paths.h"
+#include "safe_save.h"
+
+#include <kj/io.h>
 
 #include <cctype>
 #include <cmath>
-#include <cstdio>
 #include <fstream>
 #include <map>
 #include <sstream>
@@ -1025,12 +1027,7 @@ RoomJsonIo::Result RoomJsonIo::exportToFile(const Database &db,
         return result;
     }
 
-    std::ofstream out(jsonPath, std::ios::binary);
-    if (!out) {
-        result.message = "Cannot write: " + jsonPath;
-        return result;
-    }
-
+    std::ostringstream out;
     JsonWriter w(out);
     w.beginObject();
     w.key("format");
@@ -1057,8 +1054,11 @@ RoomJsonIo::Result RoomJsonIo::exportToFile(const Database &db,
     w.endObject();
     out << '\n';
 
-    if (!out) {
-        result.message = "Write failed: " + jsonPath;
+    try {
+        const std::string json = out.str();
+        safeSave(jsonPath, [&](kj::OutputStream &file) { file.write(json.data(), json.size()); });
+    } catch (const std::exception &ex) {
+        result.message = ex.what();
         return result;
     }
     result.ok = true;
@@ -1273,21 +1273,7 @@ RoomJsonIo::Result RoomJsonIo::convertInPlaceToJson(const std::string &roomPath,
             result.message = roomPath;
             return result;
         }
-        const std::string tmp = roomPath + ".json.tmp";
-        result = roomFileToJson(roomPath, tmp, cellName);
-        if (!result.ok) {
-            std::remove(tmp.c_str());
-            return result;
-        }
-        std::remove(roomPath.c_str());
-        if (std::rename(tmp.c_str(), roomPath.c_str()) != 0) {
-            result.ok = false;
-            result.message = "Failed to replace " + roomPath + " with JSON";
-            return result;
-        }
-        result.ok = true;
-        result.message = roomPath;
-        return result;
+        return roomFileToJson(roomPath, roomPath, cellName);
     } catch (const std::exception &ex) {
         result.ok = false;
         result.message = ex.what();
@@ -1315,14 +1301,7 @@ RoomJsonIo::Result RoomJsonIo::convertInPlaceToBinary(const std::string &roomPat
             result.message = "JSON view is not schematic/symbol";
             return result;
         }
-        const std::string tmp = roomPath + ".bin.tmp";
-        db.saveToFile(tmp, view);
-        std::remove(roomPath.c_str());
-        if (std::rename(tmp.c_str(), roomPath.c_str()) != 0) {
-            result.ok = false;
-            result.message = "Failed to replace " + roomPath + " with binary ROOM";
-            return result;
-        }
+        db.saveToFile(roomPath, view);
         result.ok = true;
         result.message = roomPath;
         return result;

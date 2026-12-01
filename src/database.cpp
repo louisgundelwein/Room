@@ -26,8 +26,7 @@ void Database::setFileSummary(FileSummary summary)
     m_fileView = m_fileSummary.view;
 }
 
-FileRevision Database::saveToFile(const std::string &path, ViewType fileView, SaveOptions options,
-                                  const std::optional<FileRevision> &expected)
+void Database::saveToFile(const std::string &path, ViewType fileView, SaveOptions options)
 {
     m_lib.recomputeAllBBoxes();
     m_lib.refreshIndex(fileView);
@@ -36,23 +35,26 @@ FileRevision Database::saveToFile(const std::string &path, ViewType fileView, Sa
     capnp::MallocMessageBuilder message;
     writeDatabase(message.initRoot<schema::Database>(), *this, options);
 
-    std::vector<std::uint8_t> framed;
-    kj::Array<capnp::word> flat;
-    kj::ArrayPtr<const kj::byte> bytes;
-    if (options.compressFile) {
-        framed = compressRoomMessage(message, options.compressLevel);
-        bytes = kj::arrayPtr(framed.data(), framed.size());
-    } else {
-        flat = capnp::messageToFlatArray(message);
-        bytes = flat.asBytes();
-    }
-    // Publish only what reopens: a file this library cannot load must not replace a good one.
-    return safeSave(path, bytes, expected, [](const std::string &temporary) { (void)loadFromFile(temporary); });
+    const auto write = [&](kj::OutputStream &out) {
+        if (options.compressFile) {
+            const std::vector<std::uint8_t> framed = compressRoomMessage(message, options.compressLevel);
+            out.write(framed.data(), framed.size());
+        } else {
+            capnp::writeMessage(out, message);
+        }
+    };
+    const std::filesystem::path file = savedFile(path);
+    const bool sameFile = m_origin && m_origin->file == file;
+    m_origin = Origin{file, safeSave(path, write, sameFile ? std::optional(m_origin->revision) : std::nullopt)};
 }
 
 Database Database::loadFromFile(const std::string &path)
 {
-    const std::vector<std::uint8_t> buffer = readRoomFileBytes(path);
+    FileRevision revision;
+    std::vector<std::uint8_t> buffer = readFile(path, revision);
+    if (isRoomZPayload(buffer.data(), buffer.size()) || isRoomZstdPayload(buffer.data(), buffer.size())) {
+        buffer = decodeRoomFileBytes(buffer.data(), buffer.size());
+    }
     if (buffer.size() < sizeof(capnp::word) || buffer.size() % sizeof(capnp::word) != 0) {
         throw std::runtime_error("ROOM file too small: " + path);
     }
@@ -66,7 +68,9 @@ Database Database::loadFromFile(const std::string &path)
         kj::arrayPtr(reinterpret_cast<const capnp::word *>(buffer.data()),
                      buffer.size() / sizeof(capnp::word)),
         readerOptions);
-    return readDatabase(reader.getRoot<schema::Database>());
+    Database db = readDatabase(reader.getRoot<schema::Database>());
+    db.m_origin = Origin{savedFile(path), revision};
+    return db;
 }
 
 } // namespace room

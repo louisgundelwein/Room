@@ -1,44 +1,64 @@
 #pragma once
 
-#include <array>
 #include <chrono>
+#include <cstdint>
+#include <filesystem>
 #include <functional>
 #include <optional>
 #include <string>
+#include <vector>
 
-#include <kj/common.h>
+namespace kj {
+class OutputStream;
+}
 
 namespace room {
 
-/// SHA-256 of a file's bytes; editors keep it from open-for-edit as a conflict token.
-using FileRevision = std::array<unsigned char, 32>;
+/*!
+ * One version of a file: which file it is (device and inode; on Windows volume and file
+ * index), its size and its modification time at full precision. Every safeSave() publishes
+ * a new file, so any later safeSave() of the same path changes the revision.
+ */
+struct FileRevision {
+    std::uint64_t device = 0;
+    std::uint64_t file = 0;
+    std::uint64_t size = 0;
+    std::int64_t  modified = 0; ///< ns since the epoch (POSIX), 100 ns ticks (Windows)
 
-/// Hash the bytes currently on disk. Throws if the file cannot be read.
+    bool operator==(const FileRevision &other) const
+    {
+        return device == other.device && file == other.file && size == other.size && modified == other.modified;
+    }
+    bool operator!=(const FileRevision &other) const { return !(*this == other); }
+};
+
+/// The file safeSave() writes for `path` (UTF-8): absolute, with symlinks resolved.
+std::filesystem::path savedFile(const std::string &path);
+
+/// Revision of the file at `path` (UTF-8). Throws if it cannot be opened.
 FileRevision fileRevision(const std::string &path);
 
+/// All bytes of the file at `path` (UTF-8) and, in `revision`, the revision of exactly those
+/// bytes: both come from the same open file, taken before reading.
+std::vector<std::uint8_t> readFile(const std::string &path, FileRevision &revision);
+
 /*!
- * Replace `path` with `bytes` (a framed ROOM message: plain, ROOMZ zlib or ROOMZ zstd).
+ * Replace the file at `path` (UTF-8) with what `write` writes to the stream it gets, so that the
+ * file never holds half-written content. If `write` throws, the save is cancelled.
  *
- * Under the persistent sibling `<path>.lock` (exclusive flock, LockFileEx on Windows, held throughout):
- * refuse if `expected` is given and the file's revision differs, if the existing
- * target is not writable (as an ordinary write would) or has other hard links (which a
- * replace would split), remove temporaries of crashed writers (only regular files of this
- * user, on Windows of any user, named `.<name>.room-safe-save-<pid>-<n>` whose process is gone), write such a
- * hidden sibling temporary, fsync it, run `validate` on the temporary's path (Database::saveToFile
- * reopens it there), rename it over the target and fsync the directory (on Windows: MoveFileExW
- * with write-through).
- * Existing owner, group, mode and access ACL are preserved before publication; if that
- * cannot be done, refuse with the original unchanged. On Windows owner and ACL are not
- * carried over: the replacement gets the folder's inherited ACL.
- * Any failure throws and leaves the target untouched; nothing after the rename throws
- * (a failed directory flush is printed to stderr), so a caller that must update its own
- * state on success computes that state inside `validate`. Symlinks are resolved first,
- * so the link target is replaced. Waiting for the lock gives up with an error after
- * `lockTimeout`. Returns the revision of the published bytes.
+ * Holds an exclusive lock on the hidden sibling `.<name>.room-lock` (flock, LockFileEx on
+ * Windows) throughout and gives up with an error after `lockTimeout`. Refuses with
+ * "Save conflict" if `expected` is given and the file was changed or removed since. Refuses
+ * read-only targets and targets with other hard links. Writes and flushes a hidden sibling
+ * `.<name>.room-safe-save-<pid>-<n>`, then renames it over the target (POSIX, then flushes the
+ * folder) or calls ReplaceFileW (Windows). The replacement keeps group, mode bits and, on Linux,
+ * the access ACL; its owner is the saver (root keeps the old owner). Windows keeps owner, ACL
+ * and attributes. Temporaries of crashed writers are removed. Any failure before the rename
+ * throws and leaves the target untouched. Returns the revision of the published file, read
+ * back after the rename; if that read fails, the error says the file was saved.
  */
-FileRevision safeSave(const std::string &path, kj::ArrayPtr<const kj::byte> bytes,
+FileRevision safeSave(const std::string &path, const std::function<void(kj::OutputStream &)> &write,
                       const std::optional<FileRevision> &expected = {},
-                      const std::function<void(const std::string &temporary)> &validate = {},
                       std::chrono::milliseconds lockTimeout = std::chrono::seconds(10));
 
 } // namespace room

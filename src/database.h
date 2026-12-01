@@ -4,6 +4,7 @@
 #include "lib.h"
 #include "safe_save.h"
 
+#include <filesystem>
 #include <optional>
 #include <string>
 
@@ -51,15 +52,19 @@ public:
     const FileSummary &                                 fileSummary() const { return m_fileSummary; }
     void                                                setFileSummary(FileSummary summary);
 
-    /*! Publish through safeSave(): the file is replaced only once the new bytes reopen as a
-     *  Database. Pass the revision from open-for-edit as `expected` to refuse a save over
-     *  changes made by someone else. Returns the revision of the written file. */
-    FileRevision                                        saveToFile(const std::string &path, ViewType fileView, SaveOptions options = {},
-                                                                   const std::optional<FileRevision> &expected = {});
+    /*! Write through safeSave(). Saving back to the file this Database was loaded from or last
+     *  saved to is refused with "Save conflict" if that file was changed or removed since. */
+    void                                                saveToFile(const std::string &path, ViewType fileView, SaveOptions options = {});
     static Database                                     loadFromFile(const std::string &path);
 
 private:
     void                                                recomputeFileSummary(ViewType fileView);
+
+    /*! The file this Database was loaded from or last saved to, and its revision then. */
+    struct Origin {
+        std::filesystem::path file;
+        FileRevision          revision;
+    };
 
     std::string                                         m_version = "1.0";
     std::string                                         m_generator;
@@ -67,6 +72,7 @@ private:
     ViewType                                            m_fileView = ViewType::Layout;
     FileSummary                                         m_fileSummary;
     Lib                                                 m_lib{"default"};
+    std::optional<Origin>                               m_origin;
 };
 
 } // namespace room
