@@ -1,8 +1,10 @@
 #include "room_json_io.h"
 
+#include "object_ids.h"
 #include "room_paths.h"
 
 #include <cctype>
+#include <charconv>
 #include <cmath>
 #include <cstdio>
 #include <fstream>
@@ -23,7 +25,7 @@ struct JsonValue {
     Kind kind = Kind::Null;
     bool b = false;
     double n = 0.0;
-    std::string s;
+    std::string s; // string value, or the source text of a number (exact integer reads)
     std::vector<JsonValue> a;
     std::map<std::string, JsonValue> o;
 
@@ -320,8 +322,10 @@ private:
                 ++m_i;
             }
         }
-        const std::string slice = m_text.substr(start, m_i - start);
-        return JsonValue::number(std::stod(slice));
+        std::string slice = m_text.substr(start, m_i - start);
+        JsonValue value = JsonValue::number(std::stod(slice));
+        value.s = std::move(slice);
+        return value;
     }
 
     JsonValue parseBool()
@@ -616,6 +620,15 @@ void writeProperties(JsonWriter &w, const std::vector<Property> &props)
     w.endArray();
 }
 
+// Writes an object id under key; 0 (no id) is left out so files without ids stay unchanged.
+void writeObjectId(JsonWriter &w, const char *key, std::uint64_t id)
+{
+    if (id != 0) {
+        w.key(key);
+        w.valueUInt(id);
+    }
+}
+
 void writePoint(JsonWriter &w, const Point &p)
 {
     w.beginObject();
@@ -668,11 +681,13 @@ void writeBlock(JsonWriter &w, const Block &block)
     w.beginObject();
     w.key("bbox");
     writeBox(w, block.bbox());
+    writeObjectId(w, "highestId", block.highestId());
 
     w.key("shapes");
     w.beginArray();
     for (const Shape &sh : block.shapes()) {
         w.beginObject();
+        writeObjectId(w, "id", sh.id());
         switch (sh.type()) {
         case Shape::Type::Rect: {
             const auto *r = sh.rect();
@@ -756,6 +771,7 @@ void writeBlock(JsonWriter &w, const Block &block)
     w.beginArray();
     for (const Instance &inst : block.instances()) {
         w.beginObject();
+        writeObjectId(w, "id", inst.id());
         w.key("cellName");
         w.valueString(inst.cellName());
         w.key("transform");
@@ -778,6 +794,7 @@ void writeBlock(JsonWriter &w, const Block &block)
     w.beginArray();
     for (const Net &net : block.nets()) {
         w.beginObject();
+        writeObjectId(w, "id", net.id());
         w.key("name");
         w.valueString(net.name());
         w.key("sigType");
@@ -856,8 +873,25 @@ void readLayers(const JsonValue *arr, std::vector<LayerSpec> &layers)
     }
 }
 
+// Reads the object id under key: 0 when absent, otherwise a non-negative integer that fits 64 bits.
+std::uint64_t readObjectId(const JsonValue &obj, const char *key)
+{
+    const JsonValue *value = obj.get(key);
+    if (value == nullptr) {
+        return 0;
+    }
+    std::uint64_t id = 0;
+    const char *end = value->s.data() + value->s.size();
+    const auto [ptr, ec] = std::from_chars(value->s.data(), end, id);
+    if (!value->isNumber() || ec != std::errc() || ptr != end) {
+        throw std::runtime_error(std::string("Invalid ") + key + " '" + value->s + "': expected an integer from 0 to 2^64-1");
+    }
+    return id;
+}
+
 void readBlock(const JsonValue &blockObj, Block &block)
 {
+    block.setHighestId(readObjectId(blockObj, "highestId"));
     if (const JsonValue *bbox = blockObj.get("bbox")) {
         // bbox is recomputed after load; accept field for forward-compat.
         (void)readBox(*bbox);
@@ -878,6 +912,7 @@ void readBlock(const JsonValue &blockObj, Block &block)
                     }
                     Shape shape(d);
                     shape.properties() = readProperties(sh.get("properties"));
+                    shape.setId(readObjectId(sh, "id"));
                     block.shapes().push_back(std::move(shape));
                 } else if (type == "polygon") {
                     Shape::PolygonData d;
@@ -891,6 +926,7 @@ void readBlock(const JsonValue &blockObj, Block &block)
                     }
                     Shape shape(d);
                     shape.properties() = readProperties(sh.get("properties"));
+                    shape.setId(readObjectId(sh, "id"));
                     block.shapes().push_back(std::move(shape));
                 } else if (type == "path") {
                     Shape::PathData d;
@@ -905,6 +941,7 @@ void readBlock(const JsonValue &blockObj, Block &block)
                     }
                     Shape shape(d);
                     shape.properties() = readProperties(sh.get("properties"));
+                    shape.setId(readObjectId(sh, "id"));
                     block.shapes().push_back(std::move(shape));
                 } else if (type == "text") {
                     Shape::TextData d;
@@ -916,6 +953,7 @@ void readBlock(const JsonValue &blockObj, Block &block)
                     }
                     Shape shape(d);
                     shape.properties() = readProperties(sh.get("properties"));
+                    shape.setId(readObjectId(sh, "id"));
                     block.shapes().push_back(std::move(shape));
                 } else if (type == "arc") {
                     Shape::ArcData d;
@@ -929,6 +967,7 @@ void readBlock(const JsonValue &blockObj, Block &block)
                     }
                     Shape shape(d);
                     shape.properties() = readProperties(sh.get("properties"));
+                    shape.setId(readObjectId(sh, "id"));
                     block.shapes().push_back(std::move(shape));
                 }
             }
@@ -951,6 +990,7 @@ void readBlock(const JsonValue &blockObj, Block &block)
                 }
                 Instance obj(cellName, xf);
                 obj.properties() = readProperties(inst.get("properties"));
+                obj.setId(readObjectId(inst, "id"));
                 block.instances().push_back(std::move(obj));
             }
         }
@@ -965,6 +1005,7 @@ void readBlock(const JsonValue &blockObj, Block &block)
                 const std::string name = netVal.get("name") ? netVal.get("name")->asString() : std::string();
                 const SigType sig = sigTypeFromString(netVal.get("sigType") ? netVal.get("sigType")->asString() : "signal");
                 Net net(name, sig);
+                net.setId(readObjectId(netVal, "id"));
                 if (const JsonValue *terms = netVal.get("terms")) {
                     if (terms->isArray()) {
                         for (const JsonValue &termVal : terms->a) {
@@ -988,6 +1029,7 @@ void readBlock(const JsonValue &blockObj, Block &block)
     }
 
     block.recomputeBBox();
+    validateObjectIds(block);
 }
 
 std::string readFile(const std::string &path)

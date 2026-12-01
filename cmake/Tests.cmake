@@ -9,7 +9,7 @@ if(ROOM_BUILD_TESTS)
     set(_ctest_out "${CMAKE_BINARY_DIR}/tests")
 
     add_executable(object_ids_unit tests/object_ids_unit.cpp)
-    target_link_libraries(object_ids_unit PRIVATE room)
+    target_link_libraries(object_ids_unit PRIVATE room_utils room)
     add_test(NAME object_ids_unit COMMAND object_ids_unit "${_ctest_out}/object_ids")
 
     add_executable(gds_room_roundtrip tests/gds_room_roundtrip.cpp)

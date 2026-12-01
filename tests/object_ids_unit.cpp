@@ -1,8 +1,9 @@
-// Object ids: assignment, lookup, duplicate rejection and survival through both codecs.
+// Object ids: assignment, lookup, the id rules, and survival through both codecs, room-json and the visitor.
 #include "block.h"
 #include "compact_codec.h"
 #include "database.h"
 #include "object_ids.h"
+#include "room_json_io.h"
 #include "serialization.h"
 
 #include <capnp/message.h>
@@ -317,6 +318,57 @@ void databaseRoundTrip(const std::filesystem::path &dir)
     }
 }
 
+// room-json is the on-disk format of schematic and symbol views the Xschem bridge saves
+// and loads, so ids must survive it too.
+void jsonRoundTrip(const std::filesystem::path &dir)
+{
+    room::Database db;
+    auto &view = db.lib().getOrCreateCell("top").getOrCreateContent(room::ViewType::Schematic);
+    view.block().shapes().push_back(rect(1, 0, 0, 0));
+    view.block().instances().emplace_back("res", room::Transform{});
+    view.block().nets().emplace_back("n1", room::SigType::Signal);
+    view.block().setHighestId(9);
+    room::assignMissingObjectIds(view.block());
+    const auto path = (dir / "top.schematic.json").string();
+    require(room::RoomJsonIo::exportToFile(db, "top", room::ViewType::Schematic, path).ok, "JSON export failed");
+    room::Database back;
+    require(room::RoomJsonIo::importFromFile(path, back).ok, "JSON import failed");
+    const auto &block = back.lib().cells()[0].contents()[0].block();
+    require(block.shapes()[0].id() == 10 && block.instances()[0].id() == 11 && block.nets()[0].id() == 12,
+            "Ids lost through room-json");
+    require(block.highestId() == 12, "Highest id lost through room-json");
+
+    // Ids above 2^53 stay exact; a view without ids writes no id keys.
+    view.block().setHighestId(9223372036854775813ull);
+    require(room::RoomJsonIo::exportToFile(db, "top", room::ViewType::Schematic, path).ok, "JSON export failed");
+    require(room::RoomJsonIo::importFromFile(path, back).ok, "JSON import failed");
+    require(back.lib().cells()[0].contents()[0].block().highestId() == 9223372036854775813ull, "Large id not exact");
+    room::Database plain;
+    auto &plainView = plain.lib().getOrCreateCell("top").getOrCreateContent(room::ViewType::Schematic);
+    plainView.block().shapes().push_back(rect(1, 0, 0, 0));
+    plainView.block().nets().emplace_back("n1", room::SigType::Signal);
+    require(room::RoomJsonIo::exportToFile(plain, "top", room::ViewType::Schematic, path).ok, "JSON export failed");
+    const std::string plainText = fileBytes(path);
+    require(plainText.find("\"id\"") == std::string::npos && plainText.find("highestId") == std::string::npos,
+            "A view without ids wrote id keys");
+
+    // Invalid ids and a highest id below an id are refused.
+    const auto withShapeId = [&](const std::string &id) {
+        return std::string(plainText).replace(plainText.find("\"type\""), 0, "\"id\": " + id + ", ");
+    };
+    const std::string highestBelow = withShapeId("7").replace(withShapeId("7").find("\"bbox\""), 0, "\"highestId\": 3, ");
+    for (const auto &[text, needle] : {std::pair{withShapeId("-1"), "Invalid id"},
+                                       {withShapeId("1.5"), "Invalid id"},
+                                       {withShapeId("\"7\""), "Invalid id"},
+                                       {highestBelow, "Highest id 3 is below object id 7"}}) {
+        std::ofstream(path, std::ios::binary) << text;
+        const auto result = room::RoomJsonIo::importFromFile(path, back);
+        require(!result.ok && result.message.find(needle) != std::string::npos,
+                "Bad room-json ids not refused: " + result.message);
+    }
+    std::cout << "PASS ids survive room-json exactly; files without ids carry no id keys; bad ids are refused\n";
+}
+
 // visitLayoutFile (the KLayout reader uses it) hands over compact shape and instance ids.
 void visitorIds(const std::filesystem::path &dir)
 {
@@ -359,6 +411,7 @@ int main(int argc, char **argv)
         highestIdBelowRefused();
         duplicateOnRead();
         databaseRoundTrip(argv[1]);
+        jsonRoundTrip(argv[1]);
         visitorIds(argv[1]);
         return 0;
     } catch (const std::exception &e) {
