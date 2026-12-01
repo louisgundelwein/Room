@@ -213,8 +213,8 @@ int main(int argc, char **argv)
                {{"N$", {{0, -30}, {0, 30}}}}, std::nullopt);
 
     {
-        // A pin on a crossing is refused, but wire order decides #netN numbers, so it must survive a
-        // ROOM save (compact storage writes the labelled wire after the others).
+        // Wire order decides #netN numbers and which net a pin on a crossing joins, so it must survive
+        // a ROOM save (compact storage writes the labelled wire after the others).
         const std::string wires = "N 0 100 50 100 {}\nN 0 0 50 0 {lab=#net9}\nN 0 50 50 50 {}\n";
         std::ofstream(g_scratch / "order.sch") << "v {xschem version=3.4.5 file_version=1.2}\n" << wires;
         room::XschemImporter::Options options;

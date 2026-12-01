@@ -1,6 +1,7 @@
 // Nets as Xschem's netlister makes them, with a library path: wires join at shared ends and where a
 // wire ends on another (T junction); wires that only cross stay apart; a spice_ignore wire connects
-// nothing; two names meeting on one net are refused as a short; made-up names are unique per net.
+// nothing; two names meeting on one net are refused as a short, but a pin where two unnamed wires
+// cross joins the first wire's net; made-up names are unique per net.
 // Without a library path nets stay as before: wires joined at shared ends only.
 //
 // Usage: xschem_wire_junctions <fixture library folder> <scratch folder>
@@ -125,9 +126,12 @@ int main(int argc, char **argv)
                                                  "C {lab_pin.sym} 100 0 0 0 {name=l2 lab=B}\n"
                                                  "N 0 0 100 0 {}\n"),
                   {"A and B", "shorted at", "(100, 0)"});
-    expectRefused("a pin where two wires cross is a short",
-                  withLibrary("pin_cross.sch", "C {res.sym} 0 0 0 0 {name=R1}\nN -50 30 50 30 {}\nN 0 0 0 60 {}\n"),
-                  {"#net1 and #net2", "(0, 30)"});
+    // Xschem keeps such a pin on the first wire's net and reports the short only when netlisting.
+    const Result pinCross = withLibrary("pin_cross.sch", "C {res.sym} 0 0 0 0 {name=R1}\nN -50 30 50 30 {}\nN 0 0 0 60 {}\n");
+    check("a pin where two unnamed wires cross joins the first wire's net",
+          pinCross.error.empty() && pinCross.nets.size() == 2 && namesAt(pinCross, 0, 30).size() == 1 &&
+              namesAt(pinCross, 0, 30) == namesAt(pinCross, -50, 30) && namesAt(pinCross, 0, 30) != namesAt(pinCross, 0, 0),
+          pinCross);
 
     // Stale made-up wire labs: Xschem names the two separate nets #net1 and #net2.
     const Result stale = withLibrary("stale_labels.sch", "C {res.sym} 0 60 0 0 {name=R1}\n"

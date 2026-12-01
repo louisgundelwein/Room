@@ -1086,7 +1086,8 @@ bool labelOrPinType(const std::string &type) { return type == "label" || type ==
 
 // Xschem's netlister (netlist.c prepare_netlist_structs) on one schematic: labels and pins name
 // what they touch, then unnamed wires and instance pins get #netN. A name meeting another name is a
-// short (Xschem's signal_short) and throws. Propagation uses a work stack, not recursion, so long
+// short (Xschem's signal_short) and throws, except a pin where two unnamed wires cross: like Xschem,
+// it keeps the first wire's net, and Xschem reports the short when netlisting. Propagation uses a work stack, not recursion, so long
 // wire chains do not overflow the call stack.
 class Netlister {
 public:
@@ -1210,6 +1211,8 @@ private:
                                  ": a short Xschem also reports; rename a label or move a wire or pin");
     }
 
+    static bool unnamedNet(const std::string &name) { return name[0] == '#'; }
+
     std::string unnamed()
     {
         do ++counter_; while (used_.count("net" + std::to_string(counter_)));
@@ -1266,7 +1269,9 @@ private:
         const std::string &name = wire_[k].node;
         for (const auto &[n, q] : pinsOn_[k]) {
             if (!inst_[n].node[q].empty()) {
-                if (inst_[n].node[q] != name) refuseShort(inst_[n].node[q], name, inst_[n].at[q]);
+                // A pin where two unnamed wires cross stays on the first wire's net, as in Xschem.
+                if (inst_[n].node[q] != name && !(unnamedNet(inst_[n].node[q]) && unnamedNet(name)))
+                    refuseShort(inst_[n].node[q], name, inst_[n].at[q]);
                 continue;
             }
             setNode(n, q, name);
