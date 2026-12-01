@@ -393,6 +393,49 @@ void lockFileNotWritableByUs()
 }
 #endif
 
+
+// Loading through another spelling of the same file (relative path, symlink) still protects it.
+void conflictAcrossSpellings()
+{
+    const auto target = targetIn("spelling");
+    save(target, "original");
+    const auto link = (fs::path(target).parent_path() / "alias.layout.room").string();
+    fs::create_symlink(fs::path(target).filename(), link);
+    const auto cwd = fs::current_path();
+    fs::current_path(fs::path(target).parent_path());
+    room::Database relative = room::Database::loadFromFile("target.layout.room");
+    fs::current_path(cwd);
+    room::Database viaLink = room::Database::loadFromFile(link);
+    save(target, "theirs");
+    require(refused([&] { relative.saveToFile(target, room::ViewType::Layout); }, "Save conflict"),
+            "relative-path load did not protect the absolute save");
+    require(refused([&] { viaLink.saveToFile(target, room::ViewType::Layout); }, "Save conflict"),
+            "symlink load did not protect the real-path save");
+    fs::remove(link);
+    std::cout << "PASS conflict detected across relative and symlinked spellings\n";
+}
+
+// Schematic/symbol files may hold room-json. Editors (Python/C API, Xschem bridge, Qucs) open them
+// with loadRoomOrJson and save with saveViewWithJsonTwin; a concurrent change must be refused there too.
+void jsonEncodedConflictRefused()
+{
+    const auto target = targetIn("json-conflict", "cell.schematic.room");
+    room::Database db;
+    db.lib().getOrCreateCell("cell").getOrCreateContent(room::ViewType::Schematic, 1000.0);
+    db.saveToFile(target, room::ViewType::Schematic);
+    require(room::RoomJsonIo::convertInPlaceToJson(target).ok, "conversion to JSON failed");
+    room::Database mine;
+    require(room::RoomJsonIo::loadRoomOrJson(target, mine).ok, "load JSON");
+    room::Database theirs;
+    require(room::RoomJsonIo::loadRoomOrJson(target, theirs).ok, "load JSON");
+    theirs.lib().getOrCreateCell("theirs");
+    require(room::RoomJsonIo::saveViewWithJsonTwin(theirs, room::ViewType::Schematic, target).ok, "their save");
+    const auto result = room::RoomJsonIo::saveViewWithJsonTwin(mine, room::ViewType::Schematic, target);
+    require(!result.ok && result.message.find("Save conflict") != std::string::npos,
+            "save of a room-json file overwrote a concurrent change");
+    std::cout << "PASS room-json files refuse to overwrite a concurrent change\n";
+}
+
 } // namespace
 
 int main(int argc, char **argv)
@@ -408,6 +451,10 @@ int main(int argc, char **argv)
         unsafeTargetsRefused();
         missingFolderRefused();
         writersReplaceFiles(argv[2]);
+#ifndef _WIN32
+        conflictAcrossSpellings();
+#endif
+        jsonEncodedConflictRefused();
 #ifndef _WIN32
         accessKept();
         concurrentEditorsSerialized();
