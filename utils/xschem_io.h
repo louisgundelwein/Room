@@ -12,6 +12,7 @@
 
 
 
+#include <cstdint>
 #include <optional>
 #include <ostream>
 #include <string>
@@ -27,18 +28,22 @@ std::vector<std::string> readRecords(const std::string &path, std::vector<std::s
 std::vector<std::string> readRecordsFromText(const std::string &text, std::vector<std::string> &errors);
 
 // One Xschem record split into its fields: coordinates in Xschem units, the symbol reference (C)
-// or text (T) and the attributes still escaped and without their braces.
+// or text (T) and the attributes still escaped and without their braces. `id` is the ROOM shape or
+// instance the record came from (collectRecords); 0 for header and synthesized records.
 struct Record {
     char kind = 0;
     int layer = 0, rotation = 0, flip = 0;
     std::vector<double> values;
     std::string text, attributes;
+    std::uint64_t id = 0;
 };
 // Throws on a record that is not complete.
 Record parseRecord(const std::string &record);
 
 // Remove the backslash escapes of an Xschem string (load_ascii_string).
 std::string decodeString(const std::string &value);
+// Add the backslash escapes decodeString removes (before \\, { and }).
+std::string encodeString(const std::string &value);
 
 // Attributes of an Xschem record (Record::attributes: escaped, no enclosing braces).
 std::vector<Property> parseAttributes(const std::string &encoded);
@@ -74,6 +79,16 @@ void importRecords(const std::vector<std::string> &records, Cell &cell, CellCont
                    const std::vector<std::string> &wireLabels = {});
 
 void exportRecords(std::ostream &out, const Cell &cell, const CellContent &content);
+
+// The records a native Xschem editor shows for `content`, each with the id of its shape or
+// instance. They are exportRecords' records, except that a view from Xschem (source format
+// "xschem") skips the Qucs conversions: no primitive canonicalization, no label propagation,
+// and instances keep their stored attributes (without the importer's core.primitive and
+// editor.* / xschem.native.* fields). Both honour the exact Xschem fields a native save stores
+// as xschem.native.* properties.
+std::vector<Record> collectRecords(const Cell &cell, const CellContent &content);
+// One record as an Xschem file line (numbers with 12 significant digits).
+void formatRecord(std::ostream &out, const Record &record);
 
 // Normalize instances written by Qucs ROOM save so Xschem can resolve symbols.
 void annotateInstanceForStorage(Instance &inst);
