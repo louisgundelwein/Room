@@ -109,7 +109,7 @@ int main()
                   << " origins " << movedPathOrigins << '\n';
         return 6;
     }
-    const room::Block rebuilt = room::readCompactBlock(written);
+    const room::Block rebuilt = room::readCompactBlock(written, 0);
 
     if (rebuilt.shapes().size() != block.shapes().size()) {
         std::cerr << "shape count mismatch: " << rebuilt.shapes().size() << " vs " << block.shapes().size() << '\n';
@@ -164,7 +164,7 @@ int main()
     const std::vector<std::uint8_t> raw = room::decodeRoomFileBytes(framed.data(), framed.size());
     capnp::FlatArrayMessageReader decoded(
         kj::arrayPtr(reinterpret_cast<const capnp::word *>(raw.data()), raw.size() / sizeof(capnp::word)));
-    const room::Block fromFrame = room::readCompactBlock(decoded.getRoot<room::schema::CompactBlock>());
+    const room::Block fromFrame = room::readCompactBlock(decoded.getRoot<room::schema::CompactBlock>(), 0);
     if (fromFrame.shapes().size() != block.shapes().size() || fromFrame.instances().size() != 1 ||
         fromFrame.instances()[0].offsets().size() != 3) {
         std::cerr << "streaming ROOMZ frame did not round-trip\n";
@@ -182,7 +182,7 @@ int main()
     capnp::MallocMessageBuilder repeatedMessage;
     room::writeCompactBlock(repeatedMessage.initRoot<room::schema::CompactBlock>(), repeated);
     const room::Block repeatedBack =
-        room::readCompactBlock(repeatedMessage.getRoot<room::schema::CompactBlock>().asReader());
+        room::readCompactBlock(repeatedMessage.getRoot<room::schema::CompactBlock>().asReader(), 0);
     const auto corners = [](const room::Block &b) {
         std::multiset<std::pair<std::int64_t, std::int64_t>> out;
         for (const room::Shape &shape : b.shapes()) {
