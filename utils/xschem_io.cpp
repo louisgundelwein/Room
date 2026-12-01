@@ -1443,7 +1443,10 @@ void annotatePrimitiveReference(Instance &inst)
     addProperty(inst.properties(), "core.primitive", resolved.logicalRef);
 }
 
-void parseComponentRecord(const std::string &raw, Block &block, std::vector<std::string> &warnings)
+// `asXschem` (read with Xschem's symbols): the instance keeps the reference Xschem loads (see
+// loadedReference) and exactly its attributes, without Qucs primitive annotation.
+void parseComponentRecord(const std::string &raw, Block &block, std::vector<std::string> &warnings, bool asXschem,
+                          bool oldFormat)
 {
     if (raw.size() < 2 || raw[0] != 'C') {
         warnings.push_back("Skipping malformed component record");
@@ -1457,6 +1460,9 @@ void parseComponentRecord(const std::string &raw, Block &block, std::vector<std:
     }
     if (symbol.size() >= 2) {
         symbol = symbol.substr(1, symbol.size() - 2);
+    }
+    if (asXschem) {
+        symbol = loadedReference(symbol, oldFormat);
     }
     std::int64_t x = 0;
     std::int64_t y = 0;
@@ -1476,7 +1482,9 @@ void parseComponentRecord(const std::string &raw, Block &block, std::vector<std:
     if (extractBracedToken(raw, pos, attrs)) {
         parseAttrBlock(attrs, inst.properties());
     }
-    annotatePrimitiveReference(inst);
+    if (!asXschem) {
+        annotatePrimitiveReference(inst);
+    }
     block.instances().push_back(std::move(inst));
 }
 
@@ -3168,6 +3176,7 @@ void importRecords(const std::vector<std::string> &records, Cell &cell, CellCont
     const std::uint32_t pinLayer = ensureLayer(content, "pin", LayerPurpose::Pin);
 
     std::vector<WireRec> wires;
+    bool oldFormat = true; // a file without file_version is 1.0 (read_xschem_file)
     for (const std::string &raw : records) {
         if (raw.empty()) {
             continue;
@@ -3175,6 +3184,7 @@ void importRecords(const std::vector<std::string> &records, Cell &cell, CellCont
         switch (raw[0]) {
         case 'v':
             parseVersionRecord(raw, content.sourceInfo());
+            oldFormat = content.sourceInfo().fileVersion().empty() || content.sourceInfo().fileVersion() == "1.0";
             break;
         case 'G':
         case 'K':
@@ -3184,7 +3194,7 @@ void importRecords(const std::vector<std::string> &records, Cell &cell, CellCont
             parseMetadataRecord(raw[0], raw, cell, content);
             break;
         case 'C': {
-            parseComponentRecord(raw, block, warnings);
+            parseComponentRecord(raw, block, warnings, nets != nullptr, oldFormat);
             if (raw.find("launcher.sym") != std::string::npos || raw.find("{launcher.sym}") != std::string::npos) {
                 setProperty(content.properties(), "section.launcher", raw);
             }
@@ -3238,6 +3248,7 @@ void importRecords(const std::vector<std::string> &records, Cell &cell, CellCont
     }
     if (nets) {
         buildNetsFromNetlist(*nets, wires, block);
+        setProperty(content.properties(), kPropXschemSymbols, "1");
     } else {
         buildNetsFromWires(wires, block);
     }
@@ -3258,7 +3269,11 @@ void writeRecords(std::ostream &out, std::vector<std::uint64_t> &ids, const Cell
 {
     CellContent working = content;
     const std::string &format = working.sourceInfo().format();
-    const bool fromXschem = native && format == "xschem";
+    // Views read with Xschem's symbols are Xschem's (also file_version 1.0 ones without a v record);
+    // they and native records are written as stored.
+    const bool readWithSymbols = findProperty(working.properties(), kPropXschemSymbols) != nullptr;
+    const bool fromXschem = (native && format == "xschem") || readWithSymbols;
+    const bool asStored = native || readWithSymbols;
     const bool fromQucs = format == "qucs" || format == "qucs_s" || (!fromXschem && blockLooksQucsNative(working.block()));
     if (fromQucs) {
         // Qucs diagram geometry is authoritative when opening in Xschem (fixes stale section.graph).
@@ -3470,7 +3485,7 @@ void writeRecords(std::ostream &out, std::vector<std::uint64_t> &ids, const Cell
                 }
             }
             writeComponentRecord(out, exported);
-        } else if (native) {
+        } else if (asStored) {
             writeStoredComponentRecord(out, inst);
         } else {
             writeComponentRecord(out, inst);
