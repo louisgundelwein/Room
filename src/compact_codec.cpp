@@ -300,6 +300,15 @@ bool tryExtractRectArray(std::vector<RawRect> &rects, RectArraySpec &arrayOut)
         }
     }
 
+    // One rectangle per grid point: with every rectangle on the grid and columns * rows of
+    // them, distinct positions cover the grid. Repeated positions are not a grid.
+    std::set<std::pair<std::int64_t, std::int64_t>> positions;
+    for (const RawRect &rect : rects) {
+        if (!positions.emplace(rect.llx, rect.lly).second) {
+            return false;
+        }
+    }
+
     arrayOut.originLlx = xVals[0];
     arrayOut.originLly = yVals[0];
     arrayOut.width = width;
