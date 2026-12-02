@@ -44,6 +44,11 @@ so it reopens as staged. Updates patch properties: keys Xschem derives take new 
 place or disappear, every other property stays where it was. An unchanged object whose
 export depends on its neighbours (converter label propagation) also gets exact metadata.
 
+These fields (`xschem.native.*`, `editor.xschem.symbol`, and the view's `editor.xschem.symbols`)
+are plain properties. Files saved by the Xschem editor need a ROOM build that includes this
+change: older builds export these fields as Xschem attributes and apply the Qucs conversions to
+such views.
+
 Order: Xschem keeps one array per kind (and per layer for L, B, A, P). Each such group
 reads back in staged order. Survivors of a group that only appends keep their positions;
 otherwise the whole group moves to the end in staged order.
