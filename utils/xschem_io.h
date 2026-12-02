@@ -42,8 +42,6 @@ Record parseRecord(const std::string &record);
 
 // Remove the backslash escapes of an Xschem string (load_ascii_string).
 std::string decodeString(const std::string &value);
-// Add the backslash escapes decodeString removes (before \\, { and }).
-std::string encodeString(const std::string &value);
 
 // Attributes of an Xschem record (Record::attributes: escaped, no enclosing braces).
 std::vector<Property> parseAttributes(const std::string &encoded);
@@ -80,8 +78,10 @@ void exportRecords(std::ostream &out, const Cell &cell, const CellContent &conte
 // editor.* / xschem.native.* fields). Both honour the exact Xschem fields a native save stores
 // as xschem.native.* properties.
 std::vector<Record> collectRecords(const Cell &cell, const CellContent &content);
-// One record as an Xschem file line (numbers with 12 significant digits).
-void formatRecord(std::ostream &out, const Record &record);
+// Shortest text that reads back as the same double.
+std::string exactNumber(double value);
+// One record as an Xschem file line, without the newline; numbers as exactNumber writes them.
+std::string formatRecord(const Record &record);
 
 // Normalize instances written by Qucs ROOM save so Xschem can resolve symbols.
 void annotateInstanceForStorage(Instance &inst);

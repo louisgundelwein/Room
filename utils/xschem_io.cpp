@@ -2034,13 +2034,6 @@ void writeComponentRecord(std::ostream &out, const Instance &inst)
     out << ' ' << rotate << ' ' << mirror << ' ' << formatAttrBlock(inst.properties()) << '\n';
 }
 
-// Exact Xschem fields a native save stores on objects it writes (xschem.native.attributes and
-// its companions), so they read back as Xschem staged them. Only native saves create them.
-const std::string *nativeAttributes(const std::vector<Property> &props)
-{
-    return findProperty(props, "xschem.native.attributes");
-}
-
 // Native fields are a group: a missing companion is corrupt input, not a default.
 const std::string &requiredNativeProperty(const std::vector<Property> &props, const char *name)
 {
@@ -2049,17 +2042,6 @@ const std::string &requiredNativeProperty(const std::vector<Property> &props, co
         throw std::runtime_error(std::string("Incomplete native Xschem fields: missing ") + name);
     }
     return *value;
-}
-
-// Shortest text that reads back as the same double.
-std::string exactNumber(double value)
-{
-    char buffer[64];
-    const auto [end, status] = std::to_chars(buffer, buffer + sizeof buffer, value);
-    if (status != std::errc()) {
-        throw std::runtime_error("Cannot format Xschem number");
-    }
-    return std::string(buffer, end);
 }
 
 void writeCoords(std::ostream &out, const std::vector<Point> &points)
@@ -2076,7 +2058,7 @@ void writeCoords(std::ostream &out, const std::vector<Point> &points)
 bool writeNativeShapeRecord(std::ostream &out, const Shape &shape)
 {
     const std::vector<Property> &props = shape.properties();
-    const std::string *attributes = nativeAttributes(props);
+    const std::string *attributes = findProperty(props, "xschem.native.attributes");
     if (attributes == nullptr) {
         return false;
     }
@@ -3057,18 +3039,6 @@ Record parseRecord(const std::string &raw)
     return r;
 }
 
-std::string encodeString(const std::string &value)
-{
-    std::string out;
-    for (const char c : value) {
-        if (c == '\\' || c == '{' || c == '}') {
-            out += '\\';
-        }
-        out += c;
-    }
-    return out;
-}
-
 std::string decodeString(const std::string &value)
 {
     std::string out;
@@ -3400,7 +3370,7 @@ void writeRecords(std::ostream &out, std::vector<std::uint64_t> &ids, const Cell
         }
     }
     for (std::size_t i = 0; i < wirePaths.size(); ++i) {
-        if (const std::string *attributes = nativeAttributes(wirePropsOwned[i])) {
+        if (const std::string *attributes = findProperty(wirePropsOwned[i], "xschem.native.attributes")) {
             out << 'N';
             writeCoords(out, {wirePaths[i].points[0], wirePaths[i].points[1]});
             out << " {" << *attributes << "}\n";
@@ -3462,7 +3432,7 @@ void writeRecords(std::ostream &out, std::vector<std::uint64_t> &ids, const Cell
             hasLauncher = true;
         }
         ids.push_back(inst.id());
-        if (const std::string *attributes = nativeAttributes(inst.properties())) {
+        if (const std::string *attributes = findProperty(inst.properties(), "xschem.native.attributes")) {
             writeNativeComponentRecord(out, inst, *attributes);
         } else if (fromQucs || (!fromXschem && instanceNeedsQucsExportRemap(inst))) {
             Instance exported = instanceForQucsExport(inst);
@@ -3572,8 +3542,19 @@ std::vector<Record> collectRecords(const Cell &cell, const CellContent &content)
     return records;
 }
 
-void formatRecord(std::ostream &out, const Record &r)
+std::string exactNumber(double value)
 {
+    char buffer[64];
+    const auto [end, status] = std::to_chars(buffer, buffer + sizeof buffer, value);
+    if (status != std::errc()) {
+        throw std::runtime_error("Cannot format Xschem number");
+    }
+    return std::string(buffer, end);
+}
+
+std::string formatRecord(const Record &r)
+{
+    std::ostringstream out;
     out << r.kind;
     if (std::string("vGKVSEF").find(r.kind) == std::string::npos) {
         if (r.kind == 'C' || r.kind == 'T') {
@@ -3589,13 +3570,14 @@ void formatRecord(std::ostream &out, const Record &r)
             if (i == 2 && r.kind == 'T') {
                 out << ' ' << r.rotation << ' ' << r.flip;
             }
-            out << ' ' << std::setprecision(12) << r.values[i];
+            out << ' ' << exactNumber(r.values[i]);
         }
         if (r.kind == 'C') {
             out << ' ' << r.rotation << ' ' << r.flip;
         }
     }
-    out << " {" << r.attributes << "}\n";
+    out << " {" << r.attributes << '}';
+    return out.str();
 }
 
 } // namespace room::xschem

@@ -102,10 +102,20 @@ std::string message(const std::string &file)
     const auto decoded = room::decodeRoomFileBytes(file.data(), file.size());
     return std::string(decoded.begin(), decoded.end());
 }
+// Add the backslash escapes Xschem's strings need (before \\, { and }).
+std::string encodeString(const std::string &value)
+{
+    std::string out;
+    for (const char c : value) {
+        if (c == '\\' || c == '{' || c == '}') out += '\\';
+        out += c;
+    }
+    return out;
+}
 std::string formatted(const std::vector<Record> &records)
 {
     std::ostringstream out;
-    for (const auto &r : records) room::xschem::formatRecord(out, r);
+    for (const auto &r : records) out << room::xschem::formatRecord(r) << '\n';
     return out.str();
 }
 
@@ -440,6 +450,16 @@ void saves(const fs::path &target, bool compact, bool compressed)
         require(std::string(msg.data, msg.size).find("metadata") != std::string::npos, "Missing corrupt metadata error");
         rx_error_free(e);
     }
+    for (const auto &[field, value] : std::vector<std::pair<std::string, std::string>>{{"xschem.native.layer", "4x"}, {"xschem.native.sizeY", "big"}}) {
+        auto corrupt = db;
+        for (auto &p : corrupt.lib().cells()[0].contents()[0].block().shapes()[0].properties()) if (p.name == field) p.value = value;
+        const auto corruptPath = target.parent_path() / ("corrupt-value-" + field + ".room");
+        corrupt.saveToFile(corruptPath.string(), room::ViewType::Schematic, {false});
+        Document damaged(corruptPath); std::vector<Record> received; e = nullptr;
+        ok = rx_read(damaged.doc, {nullptr, 0}, collect, &received, &e);
+        auto msg = rx_error_message(e); const std::string text(msg.data ? msg.data : "", msg.size); rx_error_free(e);
+        require(!ok && text.find(field + ": '" + value + "'") != std::string::npos, "Corrupt " + field + " not named: " + text);
+    }
     std::cout << "PASS corrupt native metadata groups return errors without crashing\n";
     for (const auto invalid : {"magnification"}) {
         auto unsupported = db;
@@ -512,7 +532,7 @@ void escapedValues(const fs::path &target)
             for (auto &r : records) if (r.kind == 'C') {
                 auto body = room::xschem::decodeString(r.attributes);
                 body.replace(body.find("value=10"), 8, "value=" + quoted);
-                r.attributes = room::xschem::encodeString(body);
+                r.attributes = encodeString(body);
             }
             stage(doc, records); rx_error *e = nullptr; int ok = rx_commit(doc.doc, &e); checked(ok, e);
             auto saved = room::Database::loadFromFile(target.string());

@@ -175,6 +175,16 @@ bool hasProperty(const std::vector<room::Property> &props, const char *name)
     return std::any_of(props.begin(), props.end(), [&](const auto &p) { return p.name == name; });
 }
 
+// A stored number field, read whole; throws naming the field and its value.
+template <class T> T numberField(const room::Property &p)
+{
+    T value{};
+    const auto [end, status] = std::from_chars(p.value.data(), p.value.data() + p.value.size(), value);
+    if (status != std::errc() || end != p.value.data() + p.value.size())
+        throw std::runtime_error("Invalid number in " + p.name + ": '" + p.value + "'");
+    return value;
+}
+
 // Refuse structures the flat exporter would omit or flatten silently.
 void preflight(const room::Lib &lib, const room::CellContent &view)
 {
@@ -209,13 +219,13 @@ void preflight(const room::Lib &lib, const room::CellContent &view)
             for (const auto &p : props) if (p.name.rfind("xschem.native.", 0) == 0) {
                 if (!keys.insert(p.name).second) throw std::runtime_error("Duplicate native metadata: " + p.name);
                 if (p.name == "xschem.native.layer" || p.name == "xschem.native.rotate" || p.name == "xschem.native.flip") {
-                    size_t used = 0; const int value = std::stoi(p.value, &used);
+                    const int value = numberField<int>(p);
                     const int max = p.name == "xschem.native.layer" ? 32767 : p.name == "xschem.native.rotate" ? 3 : 1;
-                    if (used != p.value.size() || value < 0 || value > max) throw std::runtime_error("Invalid native metadata: " + p.name);
+                    if (value < 0 || value > max) throw std::runtime_error("Invalid native metadata: " + p.name + " = " + p.value);
                 }
                 if (p.name == "xschem.native.sizeX" || p.name == "xschem.native.sizeY") {
-                    size_t used = 0; const double value = std::stod(p.value, &used);
-                    if (used != p.value.size() || !std::isfinite(value) || value <= 0) throw std::runtime_error("Invalid native metadata: " + p.name);
+                    const double value = numberField<double>(p);
+                    if (!std::isfinite(value) || value <= 0) throw std::runtime_error("Invalid native metadata: " + p.name + " = " + p.value);
                 }
             }
         }
@@ -228,11 +238,7 @@ void preflight(const room::Lib &lib, const room::CellContent &view)
                     const auto id = s.path()->layerId;
                     const bool wire = id < view.layers().size() && view.layers()[id].purpose == room::LayerPurpose::Wire;
                     mapped = wire && (p.name == "lab" || p.name == "label" || p.name == "editor.xschem.wireIndex");
-                    if (mapped && p.name == "editor.xschem.wireIndex") {
-                        if (p.value.empty() || p.value.find_first_not_of("0123456789") != std::string::npos)
-                            throw std::runtime_error("Invalid Xschem wire order: " + p.value);
-                        std::stoull(p.value);
-                    }
+                    if (mapped && p.name == "editor.xschem.wireIndex") numberField<std::uint64_t>(p);
                 } else if (s.text()) mapped = p.name == "rotate" || p.name == "mirror" || p.name == "sizeX" || p.name == "sizeY";
                 else if (s.polygon()) mapped = p.name == "xschemLayer";
                 if (!mapped) throw std::runtime_error("Shape property cannot be represented by Xschem: " + p.name);
@@ -347,44 +353,10 @@ std::pair<char, int> group(const Record &r)
     return {r.kind, std::string("LBAP").find(r.kind) != std::string::npos ? r.layer : 0};
 }
 
-// The Xschem record text the converter parses, with every number in the shortest fixed
-// notation that reads back to the same double (the converter's number parser has no exponents).
-std::string formatted(const Record &r)
-{
-    auto exact = [](double value) {
-        char buffer[400];
-        const auto [end, status] = std::to_chars(buffer, buffer + sizeof buffer, value, std::chars_format::fixed);
-        if (status != std::errc()) throw std::runtime_error("Cannot format coordinate");
-        return std::string(buffer, end);
-    };
-    std::ostringstream out;
-    out << r.kind;
-    if (!isHeader(r.kind)) {
-        if (r.kind == 'C' || r.kind == 'T') out << " {" << r.text << '}';
-        if (std::string("LBAP").find(r.kind) != std::string::npos) out << ' ' << r.layer;
-        if (r.kind == 'P') out << ' ' << r.values.size() / 2;
-        for (size_t i = 0; i < r.values.size(); ++i) {
-            if (i == 2 && r.kind == 'T') out << ' ' << r.rotation << ' ' << r.flip;
-            out << ' ' << exact(r.values[i]);
-        }
-        if (r.kind == 'C') out << ' ' << r.rotation << ' ' << r.flip;
-    }
-    out << " {" << r.attributes << '}';
-    return out.str();
-}
-
 std::string describe(const Record &r)
 {
-    const auto text = formatted(r);
+    const auto text = room::xschem::formatRecord(r);
     return text.size() > 160 ? text.substr(0, 160) + "..." : text;
-}
-
-std::string number(double value)
-{
-    char buffer[64];
-    const auto [end, status] = std::to_chars(buffer, buffer + sizeof buffer, value);
-    if (status != std::errc()) throw std::runtime_error("Cannot format number");
-    return std::string(buffer, end);
 }
 
 void put(std::vector<room::Property> &props, const std::string &name, const std::string &value)
@@ -435,9 +407,9 @@ Fresh convert(const Record &r, double dbuPerEditorUnit, bool withSymbols)
         // Xschem sends references as it holds them, so no file_version 1.0 rule; a wire keeps its lab.
         room::xschem::XschemNets asRead;
         asRead.wires.assign(r.kind == 'N' ? 1 : 0, "");
-        room::xschem::importRecords({"v {xschem version=3.4.5 file_version=1.2}", formatted(r)}, cell, content, warnings, &asRead);
+        room::xschem::importRecords({"v {xschem version=3.4.5 file_version=1.2}", room::xschem::formatRecord(r)}, cell, content, warnings, &asRead);
     } else {
-        room::xschem::importRecords({formatted(r)}, cell, content, warnings);
+        room::xschem::importRecords({room::xschem::formatRecord(r)}, cell, content, warnings);
     }
     if (!warnings.empty()) throw std::runtime_error("Xschem object cannot be represented in ROOM: " + warnings.front());
     auto &block = content.block();
@@ -470,8 +442,8 @@ std::vector<room::Property> nativeGroup(const Record &r)
     if (r.kind == 'T') {
         props.push_back({"xschem.native.rotate", std::to_string(r.rotation)});
         props.push_back({"xschem.native.flip", std::to_string(r.flip)});
-        props.push_back({"xschem.native.sizeX", number(r.values[2])});
-        props.push_back({"xschem.native.sizeY", number(r.values[3])});
+        props.push_back({"xschem.native.sizeX", room::xschem::exactNumber(r.values[2])});
+        props.push_back({"xschem.native.sizeY", room::xschem::exactNumber(r.values[3])});
     }
     if (r.kind == 'A') props.push_back({"xschem.native.angles", "1"});
     return props;
@@ -936,7 +908,7 @@ WireNets wireNets(const std::vector<Record> &records, const std::vector<uint64_t
     room::CellContent content(room::ViewType::Schematic);
     content.setDbuPerEditorUnit(dbu);
     std::vector<std::string> text, warnings;
-    for (const auto &r : records) text.push_back(formatted(normalized(r)));
+    for (const auto &r : records) text.push_back(room::xschem::formatRecord(normalized(r)));
     room::xschem::importRecords(text, cell, content, warnings);
     if (!warnings.empty()) throw std::runtime_error("Wires cannot be represented in ROOM: " + warnings.front());
     auto &shapes = content.block().shapes();
