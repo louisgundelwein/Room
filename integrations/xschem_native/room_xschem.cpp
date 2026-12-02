@@ -1623,7 +1623,9 @@ int rx_read(rx_document *doc, rx_string requested, rx_record_callback callback, 
             rx_record c{r.kind, r.layer, r.rotation, r.flip, r.values.data(), r.values.size(), borrowed(r.text), borrowed(r.attributes), r.id};
             if (!callback(user, &c)) throw std::runtime_error("Record callback refused object " + std::to_string(i));
         }
+        // A read ends any staging a failed commit left behind.
         doc->ci = ci; doc->vi = &view - cells[ci].contents().data(); doc->cell.clear();
+        doc->staging = false; doc->staged.clear(); doc->pins.clear();
         auto memory = memoryOf(*doc, doc->db, doc->bytes, records);
         doc->baseline = std::move(records); doc->seen = std::move(memory);
         doc->local.clear(); doc->highest = highest; doc->cell = selected; doc->loadedPins.reset();

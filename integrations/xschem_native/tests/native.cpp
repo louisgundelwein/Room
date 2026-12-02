@@ -1304,7 +1304,6 @@ void pinsOnWires(const fs::path &dir)
                  "term there stays; a pin the file lacks waits for a save that touches its net; unknown loaded pins refuse\n";
 }
 
-// Commit; a refused save must leave the file as it was.
 // Pins Xschem connects without a wire (equal points; a label there names them) become ROOM nets with
 // one term, also in a converted file that lacks them; they keep their id over saves, leave with the
 // pins, follow a label added, renamed or deleted in place, and a short between two named nets on one
@@ -1443,6 +1442,49 @@ void pinNets(const fs::path &dir)
                  "a label there names the net\n";
 }
 
+// A device pin where a labelled wire crosses an unlabelled one is saved on the labelled net, as
+// Xschem names it; where two labelled wires cross, the save is refused. A read after that refused
+// save starts over, so the next save works.
+void pinOnCrossing(const fs::path &dir)
+{
+    const auto path = dir / "pin-on-crossing.room";
+    {
+        room::Database db;
+        auto &cell = db.lib().getOrCreateCell("flat");
+        auto &sch = cell.getOrCreateContent(room::ViewType::Schematic);
+        sch.setDbuPerEditorUnit(1000);
+        std::vector<std::string> warnings;
+        room::xschem::importRecords({"N 0 0 200 0 {lab=A}"}, cell, sch, warnings);
+        require(warnings.empty() && sch.block().nets().size() == 1, "Crossing fixture");
+        room::assignMissingObjectIds(sch.block());
+        db.saveToFile(path.string(), room::ViewType::Schematic, {false});
+    }
+    // R1, placed in this session: pins (100, 0) on both wires, (100, 60) on none.
+    const std::vector<double> pins = {100, 0, 100, 60};
+    Document doc(path); auto records = read(doc);
+    Record cross; cross.kind = 'N'; cross.values = {100, -100, 100, 10}; cross.id = RX_LOCAL_ID | 1;
+    std::string message;
+    cross.attributes = "lab=B";
+    auto labelled = records; labelled.push_back(cross);
+    stage(doc, labelled, pins);
+    require(!commitOrUnchanged(doc, path, message) && message.find("A and B") != std::string::npos &&
+            message.find("(100, 0)") != std::string::npos, "A pin where two labelled wires cross was not refused: " + message);
+    records = read(doc);
+    cross.attributes = "lab=#net1";
+    auto unlabelled = records; unlabelled.push_back(cross);
+    stage(doc, unlabelled, pins);
+    require(commitOrUnchanged(doc, path, message), "A pin where a labelled wire crosses an unlabelled one: refused: " + message);
+    const auto db = room::Database::loadFromFile(path.string());
+    std::map<std::string, std::set<std::pair<int64_t, int64_t>>> nets;
+    for (const auto &n : db.lib().cells()[0].contents()[0].block().nets())
+        for (const auto &t : n.terms()) nets[n.name()].insert({t.position().x / 1000, t.position().y / 1000});
+    require(nets.size() == 2 && nets.at("A") == std::set<std::pair<int64_t, int64_t>>{{0, 0}, {100, 0}, {200, 0}},
+            "The pin is not on net A");
+    std::cout << "PASS a pin where a labelled wire crosses an unlabelled one is on the labelled net; two labelled wires refuse; "
+                 "a read after a refused save starts over\n";
+}
+
+// Commit; a refused save must leave the file as it was.
 bool commitOrUnchanged(Document &doc, const fs::path &path, std::string &message)
 {
     const auto before = bytes(path);
@@ -1599,6 +1641,7 @@ int main(int argc, char **argv)
         netOwnership(fs::path(argv[1]));
         pinsOnWires(fs::path(argv[1]));
         pinNets(fs::path(argv[1]));
+        pinOnCrossing(fs::path(argv[1]));
         for (int resistors : {1000, 5000}) for (bool compact : {false, true}) largeDesign(fs::path(argv[1]), resistors, compact);
         return 0;
     } catch (const kj::Exception &e) { std::cerr << e.getDescription().cStr() << '\n'; }
