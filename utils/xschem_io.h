@@ -60,6 +60,10 @@ struct XschemNets {
     std::vector<std::string> wires; // per N record: its net; empty when the netlister skips it (spice_ignore)
     std::vector<Pin> pins;          // instance pins that touch a wire or another instance's pin
 };
+// Whether a net name is one the netlister made up ("#net3") rather than a label: only those may
+// meet a labelled net at a pin without a short.
+bool generatedNetName(const std::string &name);
+
 XschemNets schematicNets(const std::vector<std::string> &records, XschemSymbols &symbols, double dbuPerEditorUnit);
 
 // Converts Xschem records into `content`. Without `nets`, nets are wires joined at shared ends,

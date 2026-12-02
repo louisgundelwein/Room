@@ -17,7 +17,9 @@
 #include <algorithm>
 #include <array>
 #include <charconv>
+#include <cerrno>
 #include <cmath>
+#include <cstdlib>
 #include <cctype>
 #include <cstring>
 #include <deque>
@@ -32,6 +34,7 @@
 #include <sstream>
 #include <stdexcept>
 #include <tuple>
+#include <type_traits>
 
 using room::xschem::Record;
 struct rx_error { std::string message; };
@@ -178,11 +181,24 @@ bool hasProperty(const std::vector<room::Property> &props, const char *name)
 // A stored number field, read whole; throws naming the field and its value.
 template <class T> T numberField(const room::Property &p)
 {
-    T value{};
-    const auto [end, status] = std::from_chars(p.value.data(), p.value.data() + p.value.size(), value);
-    if (status != std::errc() || end != p.value.data() + p.value.size())
-        throw std::runtime_error("Invalid number in " + p.name + ": '" + p.value + "'");
-    return value;
+    if constexpr (std::is_floating_point_v<T>) {
+        // strtod, not from_chars: Apple's libc++ before LLVM 20 has no floating-point from_chars.
+        // Refuse what from_chars refuses but strtod reads: leading space, '+' and hex.
+        const char *begin = p.value.c_str();
+        char *end = nullptr;
+        errno = 0;
+        const double value = std::strtod(begin, &end);
+        if (p.value.empty() || std::isspace(static_cast<unsigned char>(p.value[0])) || p.value[0] == '+' ||
+            p.value.find_first_of("xX") != std::string::npos || end != begin + p.value.size() || errno == ERANGE)
+            throw std::runtime_error("Invalid number in " + p.name + ": '" + p.value + "'");
+        return static_cast<T>(value);
+    } else {
+        T value{};
+        const auto [end, status] = std::from_chars(p.value.data(), p.value.data() + p.value.size(), value);
+        if (status != std::errc() || end != p.value.data() + p.value.size())
+            throw std::runtime_error("Invalid number in " + p.name + ": '" + p.value + "'");
+        return value;
+    }
 }
 
 // Refuse structures the flat exporter would omit or flatten silently.
@@ -811,8 +827,8 @@ std::string pointText(const Position &p, double dbu)
 
 // Xschem's connectivity as nets: wires sharing an endpoint or ending on another wire (T junction)
 // are one net, named by a wire's lab (else N$k); `pins` on a wire join the net of the first such
-// wire's net (unlabelled nets last); named pins of two or more instances meeting on no wire are a
-// net of their own. Refuses shorts Xschem also reports: a pin on a crossing of two labelled nets,
+// wire's net (nets without a label or with a made-up #name last); named pins of two or more
+// instances meeting on no wire are a net of their own. Refuses shorts Xschem also reports: a pin on a crossing of two labelled nets,
 // two names on pins touching without a wire.
 std::vector<room::Net> connectivity(const std::vector<WireRec> &wires, const std::vector<NetPin> &pins, double dbu)
 {
@@ -841,7 +857,7 @@ std::vector<room::Net> connectivity(const std::vector<WireRec> &wires, const std
         if (g.empty()) roots.push_back(root);
         g.push_back({w.x1, w.y1}); g.push_back({w.x2, w.y2});
         auto &rank = order.try_emplace(root, true, i).first->second;
-        rank.first = rank.first && (w.label.empty() || anonymous(w.label));
+        rank.first = rank.first && (w.label.empty() || room::xschem::generatedNetName(w.label));
     }
     std::vector<Position> pinAt;
     for (const auto &pin : pins) pinAt.push_back({pin.at.x, pin.at.y});
@@ -853,7 +869,7 @@ std::vector<room::Net> connectivity(const std::vector<WireRec> &wires, const std
         if (pinNet[pin] && *pinNet[pin] != root) {
             const auto label = [&](const Position &r) { const auto l = rootLabels.find(r); return l == rootLabels.end() ? std::string() : l->second; };
             const std::string a = label(*pinNet[pin]), b = label(root);
-            if (!a.empty() && !b.empty() && a != b && !anonymous(a) && !anonymous(b))
+            if (!a.empty() && !b.empty() && a != b && !room::xschem::generatedNetName(a) && !room::xschem::generatedNetName(b))
                 throw std::runtime_error("A device pin at " + pointText(pinAt[pin], dbu) + " lies where wires of nets " + std::min(a, b) + " and " +
                                          std::max(a, b) + " cross: a short Xschem also reports; move the pin or a wire");
         }

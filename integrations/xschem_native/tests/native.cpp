@@ -1489,6 +1489,13 @@ void pinOnCrossing(const fs::path &dir)
     stage(doc, labelled, pins);
     require(!commitOrUnchanged(doc, path, message) && message.find("A and B") != std::string::npos &&
             message.find("(100, 0)") != std::string::npos, "A pin where two labelled wires cross was not refused: " + message);
+    // Only '#' names are made up (as in the converter): net5 is a label, so net5 and B short.
+    records = read(doc);
+    cross.attributes = "lab=net5";
+    auto net5 = records; net5.push_back(cross);
+    stage(doc, net5, pins);
+    require(!commitOrUnchanged(doc, path, message) && message.find("A and net5") != std::string::npos,
+            "A pin where labelled wires A and net5 cross was not refused: " + message);
     records = read(doc);
     cross.attributes = "lab=#net1";
     auto unlabelled = records; unlabelled.push_back(cross);
@@ -1500,7 +1507,7 @@ void pinOnCrossing(const fs::path &dir)
         for (const auto &t : n.terms()) nets[n.name()].insert({t.position().x / 1000, t.position().y / 1000});
     require(nets.size() == 2 && nets.at("A") == std::set<std::pair<int64_t, int64_t>>{{0, 0}, {100, 0}, {200, 0}},
             "The pin is not on net A");
-    std::cout << "PASS a pin where a labelled wire crosses an unlabelled one is on the labelled net; two labelled wires refuse; "
+    std::cout << "PASS a pin where a labelled wire crosses an unlabelled one is on the labelled net; two labelled wires (net5 too) refuse; "
                  "a read after a refused save starts over\n";
 }
 

@@ -1212,8 +1212,6 @@ private:
                                  ": a short Xschem also reports; rename a label or move a wire or pin");
     }
 
-    static bool unnamedNet(const std::string &name) { return name[0] == '#'; }
-
     std::string unnamed()
     {
         do ++counter_; while (used_.count("net" + std::to_string(counter_)));
@@ -1272,7 +1270,7 @@ private:
             if (!inst_[n].node[q].empty()) {
                 // A pin where wires cross keeps the net that named it first (a label's before a made-up
                 // one), as in Xschem; only two label names meeting there is a short we refuse.
-                if (inst_[n].node[q] != name && !unnamedNet(inst_[n].node[q]) && !unnamedNet(name))
+                if (inst_[n].node[q] != name && !generatedNetName(inst_[n].node[q]) && !generatedNetName(name))
                     refuseShort(inst_[n].node[q], name, inst_[n].at[q]);
                 continue;
             }
@@ -3057,6 +3055,8 @@ std::vector<Property> parseAttributes(const std::string &encoded)
     parseAttrBlock('{' + encoded + '}', props);
     return props;
 }
+
+bool generatedNetName(const std::string &name) { return !name.empty() && name[0] == '#'; }
 
 XschemNets schematicNets(const std::vector<std::string> &records, XschemSymbols &symbols, double dbuPerEditorUnit)
 {
