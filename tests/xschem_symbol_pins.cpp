@@ -149,6 +149,11 @@ int main(int argc, char **argv)
                   r1 + "N -50 30 50 30 {}\nN 0 0 0 60 {}\nC {lab_pin.sym} -50 30 0 0 {name=p1 lab=A}\n"
                        "C {lab_pin.sym} 0 0 0 0 {name=p2 lab=B}\n",
                   {"(0, 30)", "A", "B", "short"});
+    // As Xschem: labels name nets first, so the pin keeps A; the editor's save does the same.
+    expectNets("a pin where a labelled wire crosses an unlabelled one is on the labelled net",
+               "N 0 0 200 0 {lab=A}\nN 100 -100 100 10 {}\nC {lab_pin.sym} 0 0 0 0 {name=p1 lab=A}\n"
+               "C {res.sym} 100 30 0 0 {name=R1 value=1k}\n",
+               {{"A", {{0, 0}, {100, 0}, {200, 0}}}, {"#net", {{100, -100}, {100, 10}}}});
     expectNets("gnd.sym on a device pin without wire is a GND net", r1 + "C {gnd.sym} 0 30 0 0 {name=l1 lab=GND}\n",
                {{"GND", {{0, 30}}}});
     expectNets("two device pins touching are one made-up net", r1 + "C {res.sym} 0 60 0 0 {name=R2 value=1k}\n",
