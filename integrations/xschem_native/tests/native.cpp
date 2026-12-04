@@ -1398,9 +1398,11 @@ void pinNets(const fs::path &dir)
     const auto touching = one(first, 0, 30, "#net1"), gnd = only(first, 0, 90, "GND", gndPoints);
     const auto vdd = only(first, 0, -30, "VDD", vddPoints);
     require(first.size() == opened.size() + 2, "Expected two nets added");
-    for (const auto &n : opened) require(std::count_if(first.begin(), first.end(), [&](const NetState &f) { return f.id == n.id; }) == 1,
-                                         "Converted net lost its id: " + n.name);
-    require(std::count(first.begin(), first.end(), opened.back()) == 1, "Another tool's net changed");
+    // Every converted net stays as it was, except that VDD gains exactly vdd.sym's point on R1.
+    for (auto n : opened) {
+        if (n.name == "VDD") require(n.points.insert({0, -30}).second, "Converted VDD already had (0, -30)");
+        require(std::count(first.begin(), first.end(), n) == 1, "Converted net changed: " + n.name);
+    }
     // Xschem renumbers made-up names on every netlist run: nothing changes.
     auto renumbered = nets; renumbered[1] = renumbered[2] = "#net7";
     require(save(pins, renumbered, "renumbered") == first, "A save with renumbered made-up names changed nets");
