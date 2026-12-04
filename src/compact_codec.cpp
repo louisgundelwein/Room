@@ -13,6 +13,7 @@
 #include <dm.capnp.h>
 
 #include <algorithm>
+#include <charconv>
 #include <cmath>
 #include <cstdint>
 #include <functional>
@@ -25,6 +26,18 @@
 
 namespace room {
 namespace {
+
+// Shortest text that reads back as the same double, with a '.' in every locale (std::to_string
+// follows the process locale and keeps six decimals).
+std::string exactDecimal(double value)
+{
+    char buffer[64];
+    const auto [end, status] = std::to_chars(buffer, buffer + sizeof buffer, value);
+    if (status != std::errc()) {
+        throw std::runtime_error("Cannot format arc number");
+    }
+    return std::string(buffer, end);
+}
 
 schema::Orient toSchemaOrient(Orient o)
 {
@@ -767,9 +780,9 @@ std::map<std::uint32_t, LayerBucket> bucketShapes(const Block &block, bool detec
             props.push_back({"geometry", "arc"});
             props.push_back({"arc.centerX", std::to_string(arc.center.x)});
             props.push_back({"arc.centerY", std::to_string(arc.center.y)});
-            props.push_back({"arc.radius", std::to_string(arc.radius)});
-            props.push_back({"arc.startAngle", std::to_string(arc.startAngle)});
-            props.push_back({"arc.endAngle", std::to_string(arc.endAngle)});
+            props.push_back({"arc.radius", exactDecimal(arc.radius)});
+            props.push_back({"arc.startAngle", exactDecimal(arc.startAngle)});
+            props.push_back({"arc.endAngle", exactDecimal(arc.endAngle)});
             PendingPath pending;
             pending.width = arc.width;
             pending.points = std::move(points);

@@ -1988,13 +1988,13 @@ void writeArcFromPath(std::ostream &out, const Shape::PathData &path, const std:
     arc.layerId = path.layerId;
     arc.width = path.width;
     if (const std::string *radius = findProperty(props, "arc.radius")) {
-        arc.radius = stodC(*radius);
+        arc.radius = storedNumberC(*radius);
     }
     if (const std::string *start = findProperty(props, "arc.startAngle")) {
-        arc.startAngle = stodC(*start);
+        arc.startAngle = storedNumberC(*start);
     }
     if (const std::string *end = findProperty(props, "arc.endAngle")) {
-        arc.endAngle = stodC(*end);
+        arc.endAngle = storedNumberC(*end);
     }
     if (const std::string *cx = findProperty(props, "arc.centerX")) {
         arc.center.x = std::stoll(*cx);
@@ -2085,9 +2085,9 @@ bool writeNativeShapeRecord(std::ostream &out, const Shape &shape)
         if (const Shape::ArcData *stored = shape.arc()) {
             arc = *stored;
         } else {
-            arc.radius = stodC(requiredNativeProperty(props, "arc.radius"));
-            arc.startAngle = stodC(requiredNativeProperty(props, "arc.startAngle"));
-            arc.endAngle = stodC(requiredNativeProperty(props, "arc.endAngle"));
+            arc.radius = storedNumberC(requiredNativeProperty(props, "arc.radius"));
+            arc.startAngle = storedNumberC(requiredNativeProperty(props, "arc.startAngle"));
+            arc.endAngle = storedNumberC(requiredNativeProperty(props, "arc.endAngle"));
             arc.center = {std::stoll(requiredNativeProperty(props, "arc.centerX")),
                           std::stoll(requiredNativeProperty(props, "arc.centerY"))};
         }

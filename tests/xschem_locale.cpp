@@ -69,6 +69,28 @@ std::string roundTrip(const std::vector<std::string> &library)
     return text;
 }
 
+// The sheet converted without symbols and saved compact to `file` (arcs become paths with their
+// numbers as text properties).
+void saveConverted(const fs::path &file)
+{
+    room::XschemImporter importer;
+    auto db = importer.importText(kSheet, ".sch", "locale");
+    require(importer.errors().empty(), "The sheet does not convert");
+    db.saveToFile(file.string(), room::ViewType::Schematic);
+}
+
+// `file` loaded and exported as Xschem records.
+std::string exported(const fs::path &file)
+{
+    const auto db = room::Database::loadFromFile(file.string());
+    const auto &cell = db.lib().cells().at(0);
+    const auto *view = cell.findContent(room::ViewType::Schematic);
+    require(view, "No schematic view in " + file.string());
+    std::ostringstream out;
+    room::xschem::exportRecords(out, cell, *view);
+    return out.str();
+}
+
 // Sets a locale whose decimal point is a comma, for C and C++; empty when none is installed.
 std::string commaLocale()
 {
@@ -94,6 +116,11 @@ int main(int argc, char **argv)
         require(expected.find("N 1000 -12.5 1000 30") != std::string::npos && expected.find("1250.5") != std::string::npos &&
                     expected.find("value=1.5k") != std::string::npos,
                 "C locale round trip lost the decimals:\n" + expected);
+        const fs::path inC = fs::temp_directory_path() / "xschem_locale_c.room";
+        const fs::path inComma = fs::temp_directory_path() / "xschem_locale_comma.room";
+        saveConverted(inC);
+        const std::string expectedFile = exported(inC);
+        require(expectedFile.find("A 4 10 10 5.5 0 90") != std::string::npos, "C locale save lost the arc radius:\n" + expectedFile);
         const std::string name = commaLocale();
         if (name.empty()) {
             std::cout << "SKIP: no locale with a decimal comma is installed\n";
@@ -102,7 +129,15 @@ int main(int argc, char **argv)
         require(std::strtod("1.5", nullptr) == 1.0, name + " does not change strtod; the test would prove nothing");
         const std::string actual = roundTrip(path);
         require(actual == expected, "In " + name + " the round trip differs:\n" + actual + "\nexpected:\n" + expected);
-        std::cout << "PASS Xschem numbers read and written alike in " << name << " and the C locale\n";
+        // A file saved in the comma locale reads back the same there and in the C locale.
+        saveConverted(inComma);
+        require(exported(inComma) == expectedFile, "Saved and read in " + name + ", the sheet differs:\n" + exported(inComma));
+        std::setlocale(LC_ALL, "C");
+        std::locale::global(std::locale::classic());
+        require(exported(inComma) == expectedFile, "Saved in " + name + " and read in C, the sheet differs:\n" + exported(inComma));
+        fs::remove(inC);
+        fs::remove(inComma);
+        std::cout << "PASS Xschem numbers and saved arcs read and written alike in " << name << " and the C locale\n";
         return 0;
     } catch (const std::exception &e) {
         std::cerr << "FAIL " << e.what() << '\n';

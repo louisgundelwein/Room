@@ -135,4 +135,15 @@ double stodC(const std::string &text)
     return value;
 }
 
+double storedNumberC(const std::string &text)
+{
+    char *end = nullptr;
+    errno = 0;
+    const double value = strtodC(text.c_str(), &end);
+    if (text.empty() || end != text.c_str() + text.size() || errno == ERANGE) {
+        throw std::invalid_argument("Invalid stored number '" + text + "'");
+    }
+    return value;
+}
+
 } // namespace room::xschem

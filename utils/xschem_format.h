@@ -48,6 +48,9 @@ double strtodC(const char *text, char **end);
 // std::stod as in the C locale: skips leading space and reads the longest number; throws
 // std::invalid_argument when there is none and std::out_of_range when it does not fit.
 double stodC(const std::string &text);
+// A number ROOM stored as text, read whole in the C locale; throws std::invalid_argument naming
+// the text when any of it is left over (e.g. "12,5" written in a comma locale).
+double storedNumberC(const std::string &text);
 
 
 
