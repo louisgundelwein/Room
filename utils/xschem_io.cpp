@@ -28,6 +28,7 @@
 #include <fstream>
 #include <iomanip>
 #include <limits>
+#include <locale>
 #include <optional>
 #include <set>
 #include <map>
@@ -38,6 +39,15 @@ namespace room::xschem {
 namespace {
 
 double g_dbuPerEditorUnit = kXschemDbuPerEditorUnit;
+
+// A string stream that writes numbers as Xschem files need them in every locale: '.' decimals and
+// no digit grouping (streams take the global C++ locale).
+std::ostringstream numberStream()
+{
+    std::ostringstream stream;
+    stream.imbue(std::locale::classic());
+    return stream;
+}
 
 std::string trim(const std::string &value)
 {
@@ -186,7 +196,7 @@ bool readDoubleToken(const std::string &text, std::size_t &pos, double &value)
     // Same number syntax as Xschem's %lf reads, including exponents (2e1).
     const char *start = text.c_str() + pos;
     char *end = nullptr;
-    const double parsed = std::strtod(start, &end);
+    const double parsed = strtodC(start, &end);
     if (end == start || !std::isfinite(parsed)) {
         return false;
     }
@@ -597,7 +607,7 @@ Instance instanceForQucsExport(const Instance &src)
                             mult = 1e6;
                             f.pop_back();
                         }
-                        return std::stod(f) * mult;
+                        return stodC(f) * mult;
                     };
                     const double f1 = spiceToHz(start);
                     const double f2 = spiceToHz(stop);
@@ -620,7 +630,7 @@ Instance instanceForQucsExport(const Instance &src)
             addProperty(inst.properties(), "only_toplevel", "true");
         } else if (resolvedModel == "NutmegEq" || logicalType == "NutmegEq") {
             // Post-process equations; keep as comments + let lines for ngspice.
-            std::ostringstream eq;
+            std::ostringstream eq = numberStream();
             eq << "* Qucs NutmegEq (S-param post)\n.control\n";
             for (int i = 1; i < 16; ++i) {
                 const std::string key = "param." + std::to_string(i);
@@ -1014,7 +1024,7 @@ void forEachTouch(const std::vector<WireRec> &wires, const std::vector<PointKey>
 // "(x, y)" in editor units, for messages.
 std::string pointText(const PointKey &p)
 {
-    std::ostringstream at;
+    std::ostringstream at = numberStream();
     writeCoord(at << '(', p.x);
     writeCoord(at << ", ", p.y);
     at << ')';
@@ -1560,7 +1570,9 @@ void parseTextRecord(const std::string &raw, Block &block, std::uint32_t layerId
     Shape shape(textData);
     addProperty(shape.properties(), "rotate", std::to_string(rotate));
     addProperty(shape.properties(), "mirror", std::to_string(mirror));
-    addProperty(shape.properties(), "sizeY", std::to_string(sizeY));
+    std::ostringstream size = numberStream(); // std::to_string's "%f", in every locale
+    size << std::fixed << std::setprecision(6) << sizeY;
+    addProperty(shape.properties(), "sizeY", size.str());
     block.shapes().push_back(std::move(shape));
 }
 
@@ -1853,7 +1865,7 @@ void writeTextRecord(std::ostream &out, const Shape::TextData &text, const std::
     const int mirror = parseOptionalIntProperty(props, "mirror");
     auto qucsTextSize = [](const std::string &token) -> std::optional<double> {
         try {
-            const double value = std::stod(token);
+            const double value = stodC(token);
             if (value > 0.0 && value <= 2.0) {
                 return std::max(0.25, value * 0.7);
             }
@@ -1976,13 +1988,13 @@ void writeArcFromPath(std::ostream &out, const Shape::PathData &path, const std:
     arc.layerId = path.layerId;
     arc.width = path.width;
     if (const std::string *radius = findProperty(props, "arc.radius")) {
-        arc.radius = std::stod(*radius);
+        arc.radius = stodC(*radius);
     }
     if (const std::string *start = findProperty(props, "arc.startAngle")) {
-        arc.startAngle = std::stod(*start);
+        arc.startAngle = stodC(*start);
     }
     if (const std::string *end = findProperty(props, "arc.endAngle")) {
-        arc.endAngle = std::stod(*end);
+        arc.endAngle = stodC(*end);
     }
     if (const std::string *cx = findProperty(props, "arc.centerX")) {
         arc.center.x = std::stoll(*cx);
@@ -2073,9 +2085,9 @@ bool writeNativeShapeRecord(std::ostream &out, const Shape &shape)
         if (const Shape::ArcData *stored = shape.arc()) {
             arc = *stored;
         } else {
-            arc.radius = std::stod(requiredNativeProperty(props, "arc.radius"));
-            arc.startAngle = std::stod(requiredNativeProperty(props, "arc.startAngle"));
-            arc.endAngle = std::stod(requiredNativeProperty(props, "arc.endAngle"));
+            arc.radius = stodC(requiredNativeProperty(props, "arc.radius"));
+            arc.startAngle = stodC(requiredNativeProperty(props, "arc.startAngle"));
+            arc.endAngle = stodC(requiredNativeProperty(props, "arc.endAngle"));
             arc.center = {std::stoll(requiredNativeProperty(props, "arc.centerX")),
                           std::stoll(requiredNativeProperty(props, "arc.centerY"))};
         }
@@ -2195,7 +2207,7 @@ std::optional<double> supplyVoltageFromBlock(const Block &block)
         if (logical == "Vdc" || inst.cellName() == "Vdc") {
             if (const std::string *value = findProperty(inst.properties(), "param.0"); value && !value->empty()) {
                 try {
-                    return std::stod(normalizeSpiceDeviceValue(*value));
+                    return stodC(normalizeSpiceDeviceValue(*value));
                 } catch (...) {
                     return std::nullopt;
                 }
@@ -2205,7 +2217,7 @@ std::optional<double> supplyVoltageFromBlock(const Block &block)
             if (const std::string *model = findProperty(inst.properties(), "param.1"); model && *model == "Vdc") {
                 if (const std::string *value = findProperty(inst.properties(), "param.2"); value && !value->empty()) {
                     try {
-                        return std::stod(normalizeSpiceDeviceValue(*value));
+                        return stodC(normalizeSpiceDeviceValue(*value));
                     } catch (...) {
                         return std::nullopt;
                     }
@@ -2232,7 +2244,7 @@ std::optional<double> parseGraphAttrDouble(const std::string &graphRecord, const
         return std::nullopt;
     }
     char *end = nullptr;
-    const double value = std::strtod(graphRecord.c_str() + pos + needle.size(), &end);
+    const double value = strtodC(graphRecord.c_str() + pos + needle.size(), &end);
     if (end == graphRecord.c_str() + pos + needle.size()) {
         return std::nullopt;
     }
@@ -2267,9 +2279,23 @@ std::optional<DiagramAxisLimits> parseRectDiagramAxes(const std::string &line)
     double xStep = 0.0;
     int yAuto = 0;
     double yStep = 0.0;
-    if (std::sscanf(cursor, "%d %lf %lf %lf %d %lf %lf %lf", &xAuto, &limits.xMin, &xStep, &limits.xMax, &yAuto,
-                    &limits.yMin, &yStep, &limits.yMax)
-        < 8) {
+    // sscanf("%d %lf %lf %lf %d %lf %lf %lf"), with the doubles read as in the C locale.
+    char *end = nullptr;
+    const auto advanced = [&]() {
+        if (end == cursor) return false;
+        cursor = end;
+        return true;
+    };
+    const auto integer = [&](int &value) {
+        value = static_cast<int>(std::strtol(cursor, &end, 10));
+        return advanced();
+    };
+    const auto real = [&](double &value) {
+        value = strtodC(cursor, &end);
+        return advanced();
+    };
+    if (!(integer(xAuto) && real(limits.xMin) && real(xStep) && real(limits.xMax) && integer(yAuto) && real(limits.yMin) &&
+          real(yStep) && real(limits.yMax))) {
         return std::nullopt;
     }
     limits.yManual = yAuto == 0;
@@ -2316,7 +2342,7 @@ std::string formatRectDiagramOpening(int x, int bottomY, int w, int h, const Dia
     const double xStep = limits.xMax > 0.0 ? limits.xMax / 4.0 : 0.5e-6;
     const double ySpan = limits.yMax - limits.yMin;
     const double yStep = ySpan > 0.0 ? ySpan / 10.0 : 0.1;
-    std::ostringstream rect;
+    std::ostringstream rect = numberStream();
     rect << std::setprecision(12);
     rect << "<Rect " << x << ' ' << bottomY << ' ' << w << ' ' << h << " 3 #c0c0c0 1 00 1 " << limits.xMin << ' '
          << xStep << ' ' << limits.xMax << ' ' << (limits.yManual ? 0 : 1) << ' ' << limits.yMin << ' ' << yStep
@@ -2527,7 +2553,7 @@ std::optional<std::string> buildGraphRecordFromQucsDiagram(const Block &block, c
             }
             nodeList << waves[i];
         }
-        std::ostringstream graph;
+        std::ostringstream graph = numberStream();
         graph << std::setprecision(12);
         graph << "B 2 " << gx1 << ' ' << gy1 << ' ' << gx2 << ' ' << gy2 << " {flags=graph";
         if (smith) {
@@ -2550,7 +2576,7 @@ std::optional<std::string> buildGraphRecordFromQucsDiagram(const Block &block, c
         return std::nullopt;
     }
 
-    std::ostringstream graph;
+    std::ostringstream graph = numberStream();
     graph << "B 2 " << gx1 << ' ' << gy1 << ' ' << gx2 << ' ' << gy2 << " {flags=graph y1=" << limits.yMin
           << " y2=" << limits.yMax
           << " ypos1=0 ypos2=2 divy=5 subdivy=1 unity=1 x1=0 x2=" << *tstopSec
@@ -2575,7 +2601,7 @@ std::optional<std::string> buildTransientGraphRecord(const Block &block, double 
     const int gx2 = gx1 + 800;
     const int gy1 = gy2 - 400;
 
-    std::ostringstream graph;
+    std::ostringstream graph = numberStream();
     graph << "B 2 " << gx1 << ' ' << gy1 << ' ' << gx2 << ' ' << gy2 << " {flags=graph y1=" << limits.yMin
           << " y2=" << limits.yMax
           << " ypos1=0 ypos2=2 divy=5 subdivy=1 unity=1 x1=0 x2=" << *tstopSec
@@ -2828,7 +2854,7 @@ std::vector<std::string> graphRecordToDiagramLines(const std::string &graphRecor
         vout = "vout";
     }
 
-    std::ostringstream rect;
+    std::ostringstream rect = numberStream();
     rect << formatRectDiagramOpening(x, bottomY, w, h, axisLimitsFromGraphRecord(graphRecord, block)) << '\n';
     // Match AbstractSpiceKernel::normalizeVarsNames transient prefix used in .dat.ngspice.
     rect << "\t<\"ngspice/tran.v(" << vout << ")\" #0000ff 0 3 0 0 0 0>\n";
@@ -3523,13 +3549,15 @@ void writeRecords(std::ostream &out, std::vector<std::uint64_t> &ids, const Cell
 
 void exportRecords(std::ostream &out, const Cell &cell, const CellContent &content)
 {
+    std::ostringstream text = numberStream(); // `out` may write numbers in the process's locale
     std::vector<std::uint64_t> ids;
-    writeRecords(out, ids, cell, content, false);
+    writeRecords(text, ids, cell, content, false);
+    out << text.str();
 }
 
 std::vector<Record> collectRecords(const Cell &cell, const CellContent &content)
 {
-    std::ostringstream text;
+    std::ostringstream text = numberStream();
     std::vector<std::uint64_t> ids;
     writeRecords(text, ids, cell, content, true);
     std::vector<std::string> errors;
@@ -3562,7 +3590,7 @@ std::string exactNumber(double value)
 
 std::string formatRecord(const Record &r)
 {
-    std::ostringstream out;
+    std::ostringstream out = numberStream();
     out << r.kind;
     if (std::string("vGKVSEF").find(r.kind) == std::string::npos) {
         if (r.kind == 'C' || r.kind == 'T') {

@@ -27,6 +27,7 @@
 #include <functional>
 #include <iomanip>
 #include <fstream>
+#include <locale>
 #include <memory>
 #include <map>
 #include <optional>
@@ -182,12 +183,12 @@ bool hasProperty(const std::vector<room::Property> &props, const char *name)
 template <class T> T numberField(const room::Property &p)
 {
     if constexpr (std::is_floating_point_v<T>) {
-        // strtod, not from_chars: Apple's libc++ before LLVM 20 has no floating-point from_chars.
-        // Refuse what from_chars refuses but strtod reads: leading space, '+' and hex.
+        // strtod in the C locale, not from_chars: Apple's libc++ before LLVM 20 has no floating-point
+        // from_chars. Refuse what from_chars refuses but strtod reads: leading space, '+' and hex.
         const char *begin = p.value.c_str();
         char *end = nullptr;
         errno = 0;
-        const double value = std::strtod(begin, &end);
+        const double value = room::xschem::strtodC(begin, &end);
         if (p.value.empty() || std::isspace(static_cast<unsigned char>(p.value[0])) || p.value[0] == '+' ||
             p.value.find_first_of("xX") != std::string::npos || end != begin + p.value.size() || errno == ERANGE)
             throw std::runtime_error("Invalid number in " + p.name + ": '" + p.value + "'");
@@ -821,6 +822,7 @@ template<class Hit> void forEachTouch(const std::vector<WireRec> &wires, const s
 std::string pointText(const Position &p, double dbu)
 {
     std::ostringstream out;
+    out.imbue(std::locale::classic());
     out << std::setprecision(12) << '(' << room::dbuToEditorUnits(p.first, dbu) << ", " << room::dbuToEditorUnits(p.second, dbu) << ')';
     return out.str();
 }

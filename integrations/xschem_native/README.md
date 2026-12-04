@@ -192,4 +192,5 @@ boxes refused by name; restored objects and nets keeping
 hidden properties and newer-schema fields; the refreshed library index entry; one net per label
 name over saves (`fixtures/shared_names.sch`); and, for every fixture converted with symbols and
 saved unchanged or without each instance or wire, the saved nets equal the converter's nets of the
-saved schematic (label names and points; made-up names aside).
+saved schematic (label names and points; made-up names aside). `xschem_native_locale` reads and saves
+stored decimals in a locale with a decimal comma (skipped when none is installed).

@@ -42,6 +42,13 @@ void xschemFromOrient(Orient orient, int &rotate, int &mirror);
 // and `mirror` (its ROTATION macro: mirror negates x first, then the turns apply).
 std::pair<double, double> placeSymbolPoint(double x, double y, double x0, double y0, int rotate, int mirror);
 
+// Numbers in Xschem files use '.' in every locale, but strtod follows the process locale (Qt apps
+// set the user's, where "1.5" reads as 1). strtod as in the C locale, whatever the process set.
+double strtodC(const char *text, char **end);
+// std::stod as in the C locale: skips leading space and reads the longest number; throws
+// std::invalid_argument when there is none and std::out_of_range when it does not fit.
+double stodC(const std::string &text);
+
 
 
 } // namespace room::xschem

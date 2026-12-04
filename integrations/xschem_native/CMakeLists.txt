@@ -25,4 +25,8 @@ if(ROOM_BUILD_TESTS)
         ${ROOM_XSCHEM_ORACLE_INPUTS})
     set_tests_properties(xschem_native PROPERTIES LABELS "xschem;native" TIMEOUT 60
         ENVIRONMENT "XSCHEM_LIBRARY_PATH=${ROOM_ROOT}/tests/fixtures/xschem_library/devices:${ROOM_ROOT}/tests/fixtures/xschem_library")
+    add_executable(xschem_native_locale tests/locale.cpp)
+    target_link_libraries(xschem_native_locale PRIVATE room_xschem room_utils)
+    add_test(NAME xschem_native_locale COMMAND xschem_native_locale ${CMAKE_CURRENT_BINARY_DIR}/locale-output)
+    set_tests_properties(xschem_native_locale PROPERTIES LABELS "xschem;native" TIMEOUT 30 SKIP_RETURN_CODE 77)
 endif()
