@@ -1481,6 +1481,32 @@ void pinNets(const fs::path &dir)
                  "name kept until a label there names the net\n";
 }
 
+// Two pins of one name on one instance (doublepin.sym) join the wires they lie on, as in Xschem;
+// where those wires carry two label names, Xschem reports a short and the save is refused.
+void pinsNamedAlike(const fs::path &dir)
+{
+    const auto path = dir / "pins-named-alike.room";
+    {
+        room::Database db;
+        auto &cell = db.lib().getOrCreateCell("flat");
+        auto &sch = cell.getOrCreateContent(room::ViewType::Schematic);
+        sch.setDbuPerEditorUnit(1000);
+        std::vector<std::string> warnings;
+        room::xschem::importRecords({"N -250 10 -150 10 {lab=X}", "N 150 10 250 10 {lab=Y}"}, cell, sch, warnings);
+        require(warnings.empty() && sch.block().nets().size() == 2, "Pins named alike fixture");
+        room::assignMissingObjectIds(sch.block());
+        db.saveToFile(path.string(), room::ViewType::Schematic, {false});
+    }
+    Document doc(path); auto records = read(doc);
+    const auto before = bytes(path);
+    stage(doc, records, {-150, 10, 150, 10}, {"X", "X"}, {0, 0});
+    std::string message;
+    require(!commitOrUnchanged(doc, path, message) && message.find("X and Y") != std::string::npos &&
+            message.find("short Xschem also reports") != std::string::npos, "Pins of one name on labels X and Y were not refused: " + message);
+    require(bytes(path) == before, "Refused short changed the file");
+    std::cout << "PASS pins of one name on one instance joining labels X and Y refuse as a short\n";
+}
+
 // A device pin where a labelled wire crosses an unlabelled one is saved on the labelled net, as
 // Xschem names it; where two labelled wires cross, the save is refused. A read after that refused
 // save starts over, so the next save works.
@@ -1799,7 +1825,7 @@ void sharedNames(const fs::path &source, const fs::path &dir)
 
 // Property: after a save, the nets the editor stores are the converter's nets for the schematic it
 // saved (label names and points; made-up names aside). Each fixture, converted with symbols, is
-// saved unchanged, with each instance deleted and with each wire deleted.
+// saved unchanged, with each instance deleted, with each wire deleted and with each label renamed.
 void editorNetsAreConverterNets(const std::vector<fs::path> &sources, const fs::path &dir)
 {
     size_t saves = 0, skipped = 0;
@@ -1813,6 +1839,23 @@ void editorNetsAreConverterNets(const std::vector<fs::path> &sources, const fs::
             auto edited = original;
             edited.erase(edited.begin() + static_cast<std::ptrdiff_t>(i));
             edits.push_back({"without " + room::xschem::formatRecord(original[i]), edited});
+        }
+        // Each label renamed to another label name of the sheet.
+        std::set<std::string> labels;
+        for (const auto &r : original) if (r.kind == 'C') for (const auto &p : room::xschem::parseAttributes(r.attributes)) if (p.name == "lab") labels.insert(p.value);
+        for (size_t i = 0; i < original.size(); ++i) if (original[i].kind == 'C') {
+            const auto &attributes = original[i].attributes;
+            for (const auto &from : labels) {
+                const auto at = attributes.find("lab=" + from);
+                const auto end = at + 4 + from.size();
+                if (at == std::string::npos || (end < attributes.size() && attributes[end] != ' ')) continue;
+                const auto to = std::find_if(labels.begin(), labels.end(), [&](const std::string &l) { return l != from; });
+                if (to == labels.end()) break;
+                auto edited = original;
+                edited[i].attributes.replace(at, 4 + from.size(), "lab=" + *to);
+                edits.push_back({"with " + room::xschem::formatRecord(edited[i]), edited});
+                break;
+            }
         }
         for (const auto &[what, records] : edits) {
             XschemSnapshot x;
@@ -1869,11 +1912,14 @@ int main(int argc, char **argv)
         pinsOnWires(fs::path(argv[1]));
         pinNets(fs::path(argv[1]));
         pinOnCrossing(fs::path(argv[1]));
+        pinsNamedAlike(fs::path(argv[1]));
         const fs::path fixtures = ROOM_NATIVE_FIXTURES;
         sharedNames(fixtures / "shared_names.sch", fs::path(argv[1]));
         std::vector<fs::path> inputs(argv + 2, argv + argc);
         // Symbols with two pins of one name: Xschem joins wires through them (not pins touching).
-        for (const auto *name : {"shared_names.sch", "doublepin_unlabelled.sch", "doublepin_labelled.sch", "doublepin_touching.sch"})
+        // Labels N$1 and net3 on separate wires: names like any other, joined as in Xschem.
+        for (const auto *name : {"shared_names.sch", "doublepin_unlabelled.sch", "doublepin_labelled.sch", "doublepin_touching.sch",
+                                 "user_labels.sch"})
             inputs.push_back(fixtures / name);
         editorNetsAreConverterNets(inputs, fs::path(argv[1]));
         for (int resistors : {1000, 5000}) for (bool compact : {false, true}) largeDesign(fs::path(argv[1]), resistors, compact);
