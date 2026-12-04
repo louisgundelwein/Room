@@ -829,8 +829,8 @@ std::string pointText(const Position &p, double dbu)
 // with a made-up #name last); named pins of two or more instances meeting on no wire are a group of
 // their own. Groups whose pins Xschem's netlister names alike are one group, as Xschem joins nets
 // through pins of one name on one instance (doublepin.sym, two GND pins). A group is named by a
-// wire's lab or its pins' name (else a made-up #netK); groups of one label name are one net
-// (netsByName). Refuses shorts Xschem also reports: a pin on a crossing of two labelled nets, two
+// wire's lab (pins touching without a wire: by their name), else a made-up #netK; groups of one
+// label name are one net (netsByName). Refuses shorts Xschem also reports: a pin on a crossing of two labelled nets, two
 // label names on pins touching without a wire or on groups the netlister names alike.
 std::vector<room::Net> connectivity(const std::vector<WireRec> &wires, const std::vector<NetPin> &pins, double dbu)
 {
