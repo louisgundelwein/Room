@@ -9,9 +9,11 @@ if(_ROOM_TOP_LEVEL)
     install(FILES room_xschem.h DESTINATION include)
 endif()
 if(ROOM_BUILD_TESTS)
-    set(ROOM_XSCHEM_ORACLE_INPUTS "" CACHE STRING "Additional public .sch oracle inputs")
+    set(ROOM_XSCHEM_ORACLE_INPUTS "" CACHE STRING "Additional public .sch oracle inputs (symbols from XSCHEM_LIBRARY_PATH)")
     add_executable(xschem_native_test tests/native.cpp)
     target_link_libraries(xschem_native_test PRIVATE room_xschem room_utils)
+    target_compile_definitions(xschem_native_test PRIVATE
+        ROOM_SHARED_NAMES_SCH="${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/shared_names.sch")
     add_test(NAME xschem_native COMMAND xschem_native_test
         ${CMAKE_CURRENT_BINARY_DIR}/test-output
         ${ROOM_ROOT}/examples/xschem_to_room/data/test.sch

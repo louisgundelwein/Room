@@ -5,6 +5,8 @@
 #include "compact_codec.h"
 #include "xschem_importer.h"
 #include "xschem_io.h"
+#include "xschem_symbols.h"
+#include "coord_scale.h"
 #include "object_ids.h"
 #include "lib_index.h"
 #include <capnp/serialize.h>
@@ -21,6 +23,7 @@
 #include <tuple>
 #include <cmath>
 #include <cctype>
+#include <cstdlib>
 #include <sstream>
 #include <stdexcept>
 #include <sys/resource.h>
@@ -71,24 +74,25 @@ std::vector<rx_pin> pinsOf(const std::vector<double> &xy, const std::vector<std:
     return pins;
 }
 // Read the cell, then report Xschem's instance pins as loaded (see pinsOf), as Xschem does.
-std::vector<Record> read(Document &doc, const std::vector<double> &loadedPins = {}, const std::vector<std::string> &loadedNets = {})
+std::vector<Record> read(Document &doc, const std::vector<double> &loadedPins = {}, const std::vector<std::string> &loadedNets = {},
+                         const std::vector<size_t> &instances = {})
 {
     std::vector<Record> result; rx_error *e = nullptr;
     int ok = rx_read(doc.doc, {nullptr, 0}, collect, &result, &e); checked(ok, e);
-    const auto pins = pinsOf(loadedPins, loadedNets);
+    const auto pins = pinsOf(loadedPins, loadedNets, instances);
     ok = rx_set_loaded_pins(doc.doc, pins.data(), pins.size(), &e); checked(ok, e);
     return result;
 }
 // Stage a snapshot like Xschem: its records, then its instance pins (see pinsOf).
 void stage(Document &doc, const std::vector<Record> &records, const std::vector<double> &pins = {},
-           const std::vector<std::string> &nets = {})
+           const std::vector<std::string> &nets = {}, const std::vector<size_t> &instances = {})
 {
     rx_error *e = nullptr; int ok = rx_begin(doc.doc, &e); checked(ok, e);
     for (const auto &v : records) {
         rx_record r{v.kind, v.layer, v.rotation, v.flip, v.values.data(), v.values.size(), str(v.text), str(v.attributes), v.id};
         ok = rx_append(doc.doc, &r, &e); checked(ok, e);
     }
-    const auto staged = pinsOf(pins, nets);
+    const auto staged = pinsOf(pins, nets, instances);
     ok = rx_append_pins(doc.doc, staged.data(), staged.size(), &e); checked(ok, e);
 }
 std::string bytes(const fs::path &path)
@@ -1324,10 +1328,10 @@ void pinsOnWires(const fs::path &dir)
                  "term there stays; a pin the file lacks waits for a save that touches its net; unknown loaded pins refuse\n";
 }
 
-// Pins Xschem connects without a wire (equal points; a label there names them) become ROOM nets with
-// one term, also in a converted file that lacks them; they keep their id over saves, leave with the
-// pins, follow a label added, renamed or deleted in place, and a short between two named nets on one
-// point refuses.
+// Pins Xschem connects without a wire (equal points; a label there names them) become ROOM terms,
+// also in a converted file that lacks them: a net of their own, or of the net with their label name.
+// They keep their id over saves, leave with the pins, follow a label added, renamed or deleted in
+// place, and a short between two named nets on one point refuses.
 void pinNets(const fs::path &dir)
 {
     const auto path = dir / "pin-nets.room";
@@ -1378,17 +1382,25 @@ void pinNets(const fs::path &dir)
         require(commitOrUnchanged(doc, path, message), what + ": refused: " + message);
         return netsNow();
     };
-    // A converted file lacks them: a save that changes nothing adds them and leaves the other nets.
-    const auto first = save(pins, nets, "first save");
-    auto one = [&](const std::vector<NetState> &nets, int64_t x, int64_t y, const std::string &name) {
+    // The one net with a term at (x, y), with that name and these points.
+    auto only = [&](const std::vector<NetState> &nets, int64_t x, int64_t y, const std::string &name, const Points &points) {
         const auto found = at(nets, x, y);
-        require(found.size() == 1 && found[0].name == name && found[0].points == Points{{x, y}},
-                "Expected one net " + name + " with the single term (" + std::to_string(x) + ", " + std::to_string(y) + ")");
+        require(found.size() == 1 && found[0].name == name && found[0].points == points,
+                "Expected one net " + name + " at (" + std::to_string(x) + ", " + std::to_string(y) + ") with " +
+                    std::to_string(points.size()) + " terms");
         return found[0];
     };
-    const auto vddPin = one(first, 0, -30, "VDD"), touching = one(first, 0, 30, "#net1"), gnd = one(first, 0, 90, "GND"), gnd2 = one(first, 200, 30, "GND");
-    require(first.size() == opened.size() + 4, "Expected four nets added");
-    for (const auto &n : opened) require(std::count(first.begin(), first.end(), n) == 1, "Converted net changed: " + n.name);
+    auto one = [&](const std::vector<NetState> &nets, int64_t x, int64_t y, const std::string &name) { return only(nets, x, y, name, {{x, y}}); };
+    const Points vddPoints = {{200, -30}, {200, -100}, {0, -30}}, gndPoints = {{0, 90}, {200, 30}};
+    // A converted file lacks them: a save that changes nothing adds them. vdd.sym on R1 joins the VDD
+    // wire net, keeping its id; the two gnd.sym are one net GND, as in Xschem.
+    const auto first = save(pins, nets, "first save");
+    const auto touching = one(first, 0, 30, "#net1"), gnd = only(first, 0, 90, "GND", gndPoints);
+    const auto vdd = only(first, 0, -30, "VDD", vddPoints);
+    require(first.size() == opened.size() + 2, "Expected two nets added");
+    for (const auto &n : opened) require(std::count_if(first.begin(), first.end(), [&](const NetState &f) { return f.id == n.id; }) == 1,
+                                         "Converted net lost its id: " + n.name);
+    require(std::count(first.begin(), first.end(), opened.back()) == 1, "Another tool's net changed");
     // Xschem renumbers made-up names on every netlist run: nothing changes.
     auto renumbered = nets; renumbered[1] = renumbered[2] = "#net7";
     require(save(pins, renumbered, "renumbered") == first, "A save with renumbered made-up names changed nets");
@@ -1410,20 +1422,25 @@ void pinNets(const fs::path &dir)
     auto movedNets = nets; movedNets[3] = "#net2";
     auto now = save2(moved, movedNets, "label moved off");
     require(at(now, 0, 90).empty() && at(now, 300, 200).empty(), "A label moved off a pin left a net behind");
-    require(one(now, 0, 30, "#net1") == touching && one(now, 0, -30, "VDD") == vddPin && one(now, 200, 30, "GND") == gnd2, "Other pin nets changed");
+    require(one(now, 0, 30, "#net1") == touching && only(now, 0, -30, "VDD", vddPoints) == vdd, "Other pin nets changed");
+    require(one(now, 200, 30, "GND").id == gnd.id, "GND lost its id when one of its labels moved off");
     // Moved back: GND at (0,90) again.
-    const auto back = one(save2(pins, nets, "label moved back"), 0, 90, "GND");
-    // Only the name Xschem gives the pins changes (no wire, no pin moves): ROOM follows it, same id.
-    // The label at (0,90) renamed GND -> AAA.
+    const auto back = only(save2(pins, nets, "label moved back"), 0, 90, "GND", gndPoints);
+    require(back.id == gnd.id, "GND lost its id when its label came back");
+    // Only the name Xschem gives the pins changes (no wire, no pin moves): ROOM follows it. The
+    // label at (0,90) renamed GND -> AAA: a new net, GND keeps its id at (200,30).
     auto renamed = nets; renamed[3] = renamed[5] = "AAA";
-    require(one(save2(pins, renamed, "label renamed"), 0, 90, "AAA").id == back.id, "Renamed pin net lost its id");
-    // gnd.sym added where R1 and C1 already touch: #net1 becomes GND.
+    now = save2(pins, renamed, "label renamed");
+    require(one(now, 0, 90, "AAA").id != gnd.id && one(now, 200, 30, "GND").id == gnd.id, "A renamed label took GND's id");
+    // gnd.sym added where R1 and C1 already touch: #net1 joins GND, which keeps its id.
     auto labelled = pins; labelled.insert(labelled.end(), {0, 30});
     auto labelledNets = nets; labelledNets[1] = labelledNets[2] = "GND"; labelledNets.push_back("GND");
-    require(one(save2(labelled, labelledNets, "label added"), 0, 30, "GND").id == touching.id, "Labelled pin net lost its id");
+    const Points joined = {{0, 30}, {0, 90}, {200, 30}};
+    require(only(save2(labelled, labelledNets, "label added"), 0, 30, "GND", joined).id == gnd.id, "Labelled pin did not join GND");
     // ... and deleted again, R1 and C1 still touching: Xschem's made-up name, not GND.
     auto unlabelledNets = nets; unlabelledNets[1] = unlabelledNets[2] = "#net3";
-    require(one(save2(pins, unlabelledNets, "label deleted"), 0, 30, "#net3").id == touching.id, "Unlabelled pin net lost its id");
+    now = save2(pins, unlabelledNets, "label deleted");
+    require(one(now, 0, 30, "#net3").id != gnd.id && only(now, 0, 90, "GND", gndPoints).id == gnd.id, "A deleted label took GND's id");
     // vdd.sym added on C1's bottom pin, next to gnd.sym: a short between named nets, refused.
     auto shorted = pins; shorted.insert(shorted.end(), {0, 90});
     auto shortedNets = nets; shortedNets.push_back("VDD");
@@ -1456,10 +1473,10 @@ void pinNets(const fs::path &dir)
     }
     stage(doc3, records, labelled, labelledNets);
     require(commitOrUnchanged(doc3, path, message), "label added on MID: refused: " + message);
-    require(one(netsNow(), 0, 30, "GND").id == mid.id, "A label added in Xschem did not name another tool's pin net");
-    std::cout << "PASS pins touching without a wire are ROOM nets: added to a converted file, kept over saves and renumbered "
-                 "names, gone with the label, renamed with it in place, a short refused, another tool's name kept until "
-                 "a label there names the net\n";
+    require(only(netsNow(), 0, 30, "GND", joined).id == gnd.id, "A label added in Xschem did not join another tool's pin net to GND");
+    std::cout << "PASS pins touching without a wire are ROOM terms: added to a converted file, on the net of their label name, kept "
+                 "over saves and renumbered names, gone with the label, renamed with it in place, a short refused, another tool's "
+                 "name kept until a label there names the net\n";
 }
 
 // A device pin where a labelled wire crosses an unlabelled one is saved on the labelled net, as
@@ -1641,6 +1658,188 @@ void jsonRefused(const fs::path &dir)
 
 }
 
+// Xschem as the converter models it, for a snapshot of records: wires carry the net names its
+// save writes (room_resolve_net_names: a made-up name only where the wire had one, else as saved),
+// and its instance pins come with the net its netlister gives them. Symbols are read from
+// XSCHEM_LIBRARY_PATH and `folder`.
+struct XschemSnapshot {
+    std::vector<Record> records;
+    std::vector<double> pins;
+    std::vector<std::string> nets;
+    std::vector<size_t> instances;
+};
+std::vector<std::string> libraryPath()
+{
+    const char *path = std::getenv("XSCHEM_LIBRARY_PATH");
+    require(path && *path, "Set XSCHEM_LIBRARY_PATH to the test symbol folders");
+    return room::xschem::XschemSymbols::splitLibraryPath(path);
+}
+std::vector<std::string> lines(const std::vector<Record> &records)
+{
+    std::vector<std::string> result;
+    for (const auto &r : records) result.push_back(room::xschem::formatRecord(r));
+    return result;
+}
+XschemSnapshot xschem(std::vector<Record> records, const fs::path &folder)
+{
+    room::xschem::XschemSymbols symbols(libraryPath(), folder.string());
+    const auto nets = room::xschem::schematicNets(lines(records), symbols, room::kXschemDbuPerEditorUnit);
+    size_t wire = 0;
+    for (auto &r : records) if (r.kind == 'N') {
+        const auto &node = nets.wires.at(wire++);
+        auto props = room::xschem::parseAttributes(r.attributes);
+        auto lab = std::find_if(props.begin(), props.end(), [](const auto &p) { return p.name == "lab"; });
+        const std::string old = lab == props.end() ? "" : lab->value;
+        if ((node.empty() || node[0] == '#') && (old.empty() || old[0] == '#')) continue;
+        require(props.size() == (lab == props.end() ? 0u : 1u), "Wire attributes other than lab: " + r.attributes);
+        r.attributes = "lab=" + node;
+    }
+    XschemSnapshot snapshot{std::move(records), {}, {}, {}};
+    for (const auto &pin : nets.pins) {
+        snapshot.pins.push_back(room::dbuToEditorUnits(pin.at.x, room::kXschemDbuPerEditorUnit));
+        snapshot.pins.push_back(room::dbuToEditorUnits(pin.at.y, room::kXschemDbuPerEditorUnit));
+        snapshot.nets.push_back(pin.net);
+        snapshot.instances.push_back(pin.instance);
+    }
+    return snapshot;
+}
+// Nets as label names and point sets; a made-up name (#net3, N$1) counts as none, since the
+// editor keeps the made-up names it saved while the converter numbers them anew.
+using NetShape = std::multiset<std::pair<std::string, std::set<std::pair<int64_t, int64_t>>>>;
+NetShape shapeOf(const std::vector<room::Net> &nets)
+{
+    NetShape result;
+    for (const auto &n : nets) {
+        std::set<std::pair<int64_t, int64_t>> points;
+        for (const auto &t : n.terms()) points.insert({t.position().x, t.position().y});
+        const bool madeUp = n.name().rfind('#', 0) == 0 || n.name().rfind("N$", 0) == 0;
+        result.insert({madeUp ? "" : n.name(), points});
+    }
+    return result;
+}
+// The nets xschem_to_room --library-path stores for these records.
+std::vector<room::Net> convertedNets(const std::vector<Record> &records, const fs::path &folder)
+{
+    room::xschem::XschemSymbols symbols(libraryPath(), folder.string());
+    const auto text = lines(records);
+    const auto nets = room::xschem::schematicNets(text, symbols, room::kXschemDbuPerEditorUnit);
+    room::Cell cell("nets");
+    room::CellContent content(room::ViewType::Schematic);
+    std::vector<std::string> warnings;
+    room::xschem::importRecords(text, cell, content, warnings, &nets);
+    return content.block().nets();
+}
+std::vector<room::Net> storedNets(const fs::path &path)
+{
+    const auto db = room::Database::loadFromFile(path.string());
+    return db.lib().cells().at(0).findContent(room::ViewType::Schematic)->block().nets();
+}
+// `source` converted with symbols (xschem_to_room --library-path) into `target`.
+void convertWithSymbols(const fs::path &source, const fs::path &target)
+{
+    room::XschemImporter::Options options;
+    options.libraryPath = libraryPath();
+    room::XschemImporter importer(options);
+    auto db = importer.importFile(source.string());
+    require(importer.errors().empty(), "Cannot import " + source.string() + " with symbols");
+    db.saveToFile(target.string(), room::ViewType::Schematic);
+}
+
+// All points of one label name are one net after a save, as the converter stores them: gnd.sym and
+// vdd.sym on separate wires and on a pin without a wire. The net keeps its id when edits rebuild
+// it, and a new label joins the net of its name.
+void sharedNames(const fs::path &source, const fs::path &dir)
+{
+    const auto path = dir / "shared-names.room";
+    convertWithSymbols(source, path);
+    auto netNamed = [&](const std::string &name) {
+        std::vector<room::Net> found;
+        for (const auto &n : storedNets(path)) if (n.name() == name) found.push_back(n);
+        require(found.size() == 1, "Expected one net " + name + ", found " + std::to_string(found.size()));
+        return found[0];
+    };
+    auto save = [&](Document &doc, const std::vector<Record> &records, const std::string &what) {
+        const auto x = xschem(records, source.parent_path());
+        stage(doc, x.records, x.pins, x.nets, x.instances);
+        std::string message;
+        require(commitOrUnchanged(doc, path, message), what + ": refused: " + message);
+    };
+    require(netNamed("GND").terms().size() == 5 && netNamed("VCC").terms().size() == 4, "Converted GND or VCC has unexpected terms");
+    std::vector<Record> records;
+    { Document probe(path); records = read(probe); }
+    const auto loaded = xschem(records, source.parent_path());
+    Document doc(path);
+    records = read(doc, loaded.pins, loaded.nets, loaded.instances);
+    const auto opened = nets(doc); // the ids given at open, which the first save stores
+    const uint64_t gnd = opened.at("GND"), vcc = opened.at("VCC");
+    auto named = [&](const std::string &name) {
+        return std::find_if(records.begin(), records.end(), [&](const Record &r) {
+            return r.kind == 'C' && r.attributes.find("name=" + name + " ") == 0;
+        });
+    };
+    // R3 deleted: its pin with gnd.sym was a term of GND; the nets are rebuilt.
+    const auto r3 = *named("R3");
+    records.erase(named("R3"));
+    save(doc, records, "R3 deleted");
+    auto now = netNamed("GND");
+    require(now.id() == gnd && now.terms().size() == 4, "GND split or lost its id when R3 was deleted");
+    require(netNamed("VCC").id() == vcc, "VCC lost its id when R3 was deleted");
+    // R3 back with a new VCC label on its top pin: the label joins VCC.
+    records.push_back(r3);
+    Record label = room::xschem::parseRecord("C {lab_pin.sym} 200 -30 0 0 {name=p1 lab=VCC}");
+    records.push_back(label);
+    save(doc, records, "R3 back with a VCC label");
+    now = netNamed("VCC");
+    require(now.id() == vcc && now.terms().size() == 5, "A new VCC label did not join VCC");
+    now = netNamed("GND");
+    require(now.id() == gnd && now.terms().size() == 5, "GND split or lost its id when R3 came back");
+    std::cout << "PASS one net per label name over saves: GND and VCC stay whole and keep their ids, a new label joins its net\n";
+}
+
+// Property: after a save, the nets the editor stores are the converter's nets for the schematic it
+// saved (label names and points; made-up names aside). Each fixture, converted with symbols, is
+// saved unchanged, with each instance deleted and with each wire deleted.
+void editorNetsAreConverterNets(const std::vector<fs::path> &sources, const fs::path &dir)
+{
+    size_t saves = 0, skipped = 0;
+    for (const auto &source : sources) {
+        const auto converted = dir / ("converter-" + source.stem().string() + ".room");
+        convertWithSymbols(source, converted);
+        std::vector<Record> original;
+        { Document doc(converted); original = read(doc); }
+        std::vector<std::pair<std::string, std::vector<Record>>> edits{{"unchanged", original}};
+        for (size_t i = 0; i < original.size(); ++i) if (original[i].kind == 'C' || original[i].kind == 'N') {
+            auto edited = original;
+            edited.erase(edited.begin() + static_cast<std::ptrdiff_t>(i));
+            edits.push_back({"without " + room::xschem::formatRecord(original[i]), edited});
+        }
+        for (const auto &[what, records] : edits) {
+            XschemSnapshot x;
+            try {
+                x = xschem(records, source.parent_path());
+            } catch (const std::exception &e) {
+                // The converter refuses this drawing (e.g. a short), so there is nothing to compare.
+                std::cout << "SKIP " << source.filename() << " " << what << ": converter refuses: " << e.what() << '\n';
+                ++skipped;
+                continue;
+            }
+            const auto path = dir / "converter-edit.room";
+            fs::copy_file(converted, path, fs::copy_options::overwrite_existing);
+            const auto loaded = xschem(original, source.parent_path());
+            Document doc(path);
+            read(doc, loaded.pins, loaded.nets, loaded.instances);
+            stage(doc, x.records, x.pins, x.nets, x.instances);
+            std::string message;
+            require(commitOrUnchanged(doc, path, message), source.filename().string() + " " + what + ": refused: " + message);
+            require(shapeOf(storedNets(path)) == shapeOf(convertedNets(x.records, source.parent_path())),
+                    source.filename().string() + " " + what + ": saved nets differ from the converter's");
+            ++saves;
+        }
+    }
+    require(saves > 0, "No save compared");
+    std::cout << "PASS editor nets equal converter nets after " << saves << " saves (" << skipped << " edits the converter refuses)\n";
+}
+
 int main(int argc, char **argv)
 {
     try {
@@ -1669,6 +1868,10 @@ int main(int argc, char **argv)
         pinsOnWires(fs::path(argv[1]));
         pinNets(fs::path(argv[1]));
         pinOnCrossing(fs::path(argv[1]));
+        sharedNames(ROOM_SHARED_NAMES_SCH, fs::path(argv[1]));
+        std::vector<fs::path> inputs(argv + 2, argv + argc);
+        inputs.push_back(ROOM_SHARED_NAMES_SCH);
+        editorNetsAreConverterNets(inputs, fs::path(argv[1]));
         for (int resistors : {1000, 5000}) for (bool compact : {false, true}) largeDesign(fs::path(argv[1]), resistors, compact);
         return 0;
     } catch (const kj::Exception &e) { std::cerr << e.getDescription().cStr() << '\n'; }

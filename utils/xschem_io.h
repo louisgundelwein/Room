@@ -56,6 +56,7 @@ struct XschemNets {
     struct Pin {
         Point at; // DBU
         std::string net;
+        std::size_t instance = 0; // its C record, counted from 0
     };
     std::vector<std::string> wires; // per N record: its net; empty when the netlister skips it (spice_ignore)
     std::vector<Pin> pins;          // instance pins that touch a wire or another instance's pin
@@ -65,6 +66,18 @@ struct XschemNets {
 bool generatedNetName(const std::string &name);
 
 XschemNets schematicNets(const std::vector<std::string> &records, XschemSymbols &symbols, double dbuPerEditorUnit);
+
+// A point of a net and the name a netlister gave it. `part` tells apart connected parts that carry
+// the same made-up name; a netlister that names each net once leaves it 0.
+struct NamedPoint {
+    Point at; // DBU
+    std::string net;
+    std::size_t part = 0;
+};
+// The nets of named points, as Xschem's netlister joins them: all points of one label name are one
+// net (also on wires that do not touch); a made-up name (#net3, N$1) joins only points of one part.
+// Nets in order of their first point, each point once per net, terms named like their net.
+std::vector<Net> netsByName(const std::vector<NamedPoint> &points);
 
 // Converts Xschem records into `content`. Without `nets`, nets are wires joined at shared ends,
 // named by a wire's lab or N$n. With `nets` (from schematicNets on the same records), each net

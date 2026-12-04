@@ -826,9 +826,10 @@ std::string pointText(const Position &p, double dbu)
 }
 
 // Xschem's connectivity as nets: wires sharing an endpoint or ending on another wire (T junction)
-// are one net, named by a wire's lab (else N$k); `pins` on a wire join the net of the first such
-// wire's net (nets without a label or with a made-up #name last); named pins of two or more
-// instances meeting on no wire are a net of their own. Refuses shorts Xschem also reports: a pin on a crossing of two labelled nets,
+// are one group, named by a wire's lab (else N$k); `pins` on a wire join the group of the first such
+// wire (groups without a label or with a made-up #name last); named pins of two or more
+// instances meeting on no wire are a group of their own. Groups of one label name are one net
+// (netsByName). Refuses shorts Xschem also reports: a pin on a crossing of two labelled nets,
 // two names on pins touching without a wire.
 std::vector<room::Net> connectivity(const std::vector<WireRec> &wires, const std::vector<NetPin> &pins, double dbu)
 {
@@ -847,16 +848,10 @@ std::vector<room::Net> connectivity(const std::vector<WireRec> &wires, const std
     forEachTouch(wires, ends, [&](size_t end, size_t w) { unite({wires[w].x1, wires[w].y1}, ends[end]); });
     std::map<Position, std::string> rootLabels;
     for (const auto &w : wires) if (!w.label.empty()) rootLabels[find({w.x1, w.y1})] = w.label;
-    std::vector<Position> roots;                                // in order of first wire
-    std::map<Position, std::vector<Position>> groups;
-    std::map<Position, std::pair<bool, size_t>> order;          // per net: (unlabelled, first wire)
+    std::map<Position, std::pair<bool, size_t>> order;          // per wire group: (unlabelled, first wire)
     for (size_t i = 0; i < wires.size(); ++i) {
         const auto &w = wires[i];
-        const Position root = find({w.x1, w.y1});
-        auto &g = groups[root];
-        if (g.empty()) roots.push_back(root);
-        g.push_back({w.x1, w.y1}); g.push_back({w.x2, w.y2});
-        auto &rank = order.try_emplace(root, true, i).first->second;
+        auto &rank = order.try_emplace(find({w.x1, w.y1}), true, i).first->second;
         rank.first = rank.first && (w.label.empty() || room::xschem::generatedNetName(w.label));
     }
     std::vector<Position> pinAt;
@@ -875,7 +870,6 @@ std::vector<room::Net> connectivity(const std::vector<WireRec> &wires, const std
         }
         if (!pinNet[pin] || order.at(root) < order.at(*pinNet[pin])) pinNet[pin] = root;
     });
-    for (size_t i = 0; i < pins.size(); ++i) if (pinNet[i]) groups.at(*pinNet[i]).push_back(pinAt[i]);
     // Named pins on no wire, per point (in pin order): their instances and net names.
     struct Meeting { std::set<size_t> instances; std::set<std::string> names; };
     std::vector<Position> meetingOrder;
@@ -887,27 +881,36 @@ std::vector<room::Net> connectivity(const std::vector<WireRec> &wires, const std
         it->second.instances.insert(pins[i].instance);
         it->second.names.insert(pins[i].net);
     }
-    std::vector<room::Net> nets;
+    // Each wire group and meeting is a part named by its label (else N$k); the shared rule joins
+    // parts of one label name, as the converter's netlist does.
+    std::map<Position, size_t> part;                            // wire group -> part, in order of first wire
+    std::vector<std::string> partName;
+    std::vector<room::xschem::NamedPoint> points;
     int unnamed = 0;
-    for (const auto &root : roots) {
-        const auto label = rootLabels.find(root);
-        const std::string name = label != rootLabels.end() ? label->second : "N$" + std::to_string(++unnamed);
-        room::Net net(name);
-        std::set<Position> seen;
-        for (const auto &p : groups.at(root)) if (seen.insert(p).second) net.terms().emplace_back(name, 0, room::Point{p.first, p.second});
-        nets.push_back(std::move(net));
+    auto named = [&](const Position &root) {
+        const auto [it, added] = part.try_emplace(root, partName.size());
+        if (added) {
+            const auto label = rootLabels.find(root);
+            partName.push_back(label != rootLabels.end() ? label->second : "N$" + std::to_string(++unnamed));
+        }
+        return it->second;
+    };
+    auto add = [&](const Position &p, size_t k) { points.push_back({room::Point{p.first, p.second}, partName[k], k}); };
+    for (const auto &w : wires) {
+        const auto k = named(find({w.x1, w.y1}));
+        add({w.x1, w.y1}, k); add({w.x2, w.y2}, k);
     }
+    for (size_t i = 0; i < pins.size(); ++i) if (pinNet[i]) add(pinAt[i], named(*pinNet[i]));
     for (const auto &point : meetingOrder) {
         const auto &m = meetings.at(point);
         if (m.instances.size() < 2) continue;
         if (m.names.size() > 1)
             throw std::runtime_error("Device pins at " + pointText(point, dbu) + " touch without a wire but are on nets " + *m.names.begin() +
                                      " and " + *std::next(m.names.begin()) + ": a short Xschem also reports; move a pin or a label");
-        room::Net net(*m.names.begin());
-        net.terms().emplace_back(net.name(), 0, room::Point{point.first, point.second});
-        nets.push_back(std::move(net));
+        partName.push_back(*m.names.begin());
+        add(point, partName.size() - 1);
     }
-    return nets;
+    return room::xschem::netsByName(points);
 }
 
 // Xschem's wires as nets (connectivity() above), with each net's wire ids. The records become

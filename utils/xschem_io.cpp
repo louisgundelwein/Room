@@ -1062,24 +1062,15 @@ void buildNetsFromWires(const std::vector<WireRec> &wires, Block &block)
 // instance pins that connect. Nets come in order of first appearance (wires, then pins).
 void buildNetsFromNetlist(const XschemNets &nets, const std::vector<WireRec> &wires, Block &block)
 {
-    std::unordered_map<std::string, std::size_t> index;
-    std::vector<std::unordered_map<PointKey, bool, PointKeyHash>> seen;
-    const auto addTerm = [&](const std::string &name, PointKey at) {
-        auto [it, added] = index.try_emplace(name, block.nets().size());
-        if (added) {
-            block.nets().emplace_back(name);
-            seen.emplace_back();
-        }
-        if (!seen[it->second].emplace(at, true).second) return;
-        block.nets()[it->second].terms().emplace_back(name, 0, Point{at.x, at.y});
-    };
+    std::vector<NamedPoint> points;
     for (std::size_t i = 0; i < wires.size(); ++i) {
         const std::string &net = nets.wires.at(i);
         if (net.empty()) continue; // spice_ignore: connects nothing
-        addTerm(net, {wires[i].x1, wires[i].y1});
-        addTerm(net, {wires[i].x2, wires[i].y2});
+        points.push_back({Point{wires[i].x1, wires[i].y1}, net});
+        points.push_back({Point{wires[i].x2, wires[i].y2}, net});
     }
-    for (const XschemNets::Pin &pin : nets.pins) addTerm(pin.net, {pin.at.x, pin.at.y});
+    for (const XschemNets::Pin &pin : nets.pins) points.push_back({pin.at, pin.net});
+    for (Net &net : netsByName(points)) block.nets().push_back(std::move(net));
 }
 
 bool labelOrPinType(const std::string &type) { return type == "label" || type == "ipin" || type == "opin" || type == "iopin"; }
@@ -3129,7 +3120,24 @@ XschemNets schematicNets(const std::vector<std::string> &records, XschemSymbols 
     for (std::size_t i = 0; i < netlister.instances().size(); ++i) {
         const auto &n = netlister.instances()[i];
         for (std::size_t p = 0; p < n.at.size(); ++p)
-            if (!n.node[p].empty() && netlister.connected(i, p)) nets.pins.push_back({Point{n.at[p].x, n.at[p].y}, n.node[p]});
+            if (!n.node[p].empty() && netlister.connected(i, p)) nets.pins.push_back({Point{n.at[p].x, n.at[p].y}, n.node[p], i});
+    }
+    return nets;
+}
+
+std::vector<Net> netsByName(const std::vector<NamedPoint> &points)
+{
+    std::vector<Net> nets;
+    std::map<std::pair<std::string, std::size_t>, std::size_t> index;
+    std::vector<std::set<std::pair<std::int64_t, std::int64_t>>> seen;
+    for (const NamedPoint &p : points) {
+        const bool madeUp = generatedNetName(p.net) || p.net.rfind("N$", 0) == 0;
+        auto [it, added] = index.try_emplace({p.net, madeUp ? p.part : 0}, nets.size());
+        if (added) {
+            nets.emplace_back(p.net);
+            seen.emplace_back();
+        }
+        if (seen[it->second].insert({p.at.x, p.at.y}).second) nets[it->second].terms().emplace_back(p.net, 0, p.at);
     }
     return nets;
 }
