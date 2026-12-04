@@ -5,6 +5,7 @@
 #include "object_ids.h"
 #include "room_json_io.h"
 #include "serialization.h"
+#include "varint_codec.h"
 
 #include <capnp/message.h>
 #include <capnp/serialize.h>
@@ -232,6 +233,13 @@ void compactExtremeIds()
     room::writeCompactBlock(message.initRoot<room::schema::CompactBlock>(), block);
     const auto read = room::readCompactBlock(message.getRoot<room::schema::CompactBlock>().asReader(), 0);
     require(shapesById(read) == shapesById(block), "Extreme compact ids changed");
+    // Zigzag bytes of the extremes, as written before the encoder shifted unsigned.
+    const std::int64_t low = std::numeric_limits<std::int64_t>::min(), high = std::numeric_limits<std::int64_t>::max();
+    const std::vector<std::uint8_t> expected = {0x01, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x01,
+                                                0xfe, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x01};
+    const auto bytes = room::encodeVarint64({-1, low, high});
+    require(bytes == expected, "Zigzag bytes of -1, INT64_MIN or INT64_MAX changed");
+    require(room::decodeVarint64(bytes.data(), bytes.size()) == std::vector<std::int64_t>{-1, low, high}, "Zigzag extremes did not round-trip");
     std::cout << "PASS compact ids at both ends of the 64-bit range survive\n";
 }
 

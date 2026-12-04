@@ -7,7 +7,8 @@ namespace {
 
 std::uint64_t zigzagEncode(std::int64_t value)
 {
-    return static_cast<std::uint64_t>((value << 1) ^ (value >> 63));
+    // Shifted as unsigned: shifting a negative signed value left is undefined before C++20.
+    return (static_cast<std::uint64_t>(value) << 1) ^ static_cast<std::uint64_t>(value >> 63);
 }
 
 std::int64_t zigzagDecode(std::uint64_t value)
