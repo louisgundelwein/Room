@@ -1537,6 +1537,18 @@ std::map<uint64_t, Remembered> memoryOf(const rx_document &doc, const room::Data
     return memory;
 }
 
+// Pins as Xschem sent them; refuses non-finite coordinates.
+std::vector<Pin> pinsOf(const rx_pin *pins, size_t count)
+{
+    if ((!pins && count) || count > 1000000) throw std::runtime_error("Invalid counted pins");
+    std::vector<Pin> result;
+    for (size_t i = 0; i < count; ++i) {
+        if (!std::isfinite(pins[i].x) || !std::isfinite(pins[i].y)) throw std::runtime_error("Pin coordinates must be finite");
+        result.push_back({pins[i].x, pins[i].y, pins[i].instance, string(pins[i].net)});
+    }
+    return result;
+}
+
 } // namespace
 
 extern "C" {
@@ -1656,19 +1668,6 @@ int rx_append(rx_document *doc, const rx_record *r, rx_error **error)
             throw std::runtime_error("Carriage returns are unsupported: native Xschem cannot reload them exactly; editor edits retained");
         doc->staged.push_back(std::move(v));
     });
-}
-
-namespace {
-std::vector<Pin> pinsOf(const rx_pin *pins, size_t count)
-{
-    if ((!pins && count) || count > 1000000) throw std::runtime_error("Invalid counted pins");
-    std::vector<Pin> result;
-    for (size_t i = 0; i < count; ++i) {
-        if (!std::isfinite(pins[i].x) || !std::isfinite(pins[i].y)) throw std::runtime_error("Pin coordinates must be finite");
-        result.push_back({pins[i].x, pins[i].y, pins[i].instance, string(pins[i].net)});
-    }
-    return result;
-}
 }
 
 int rx_append_pins(rx_document *doc, const rx_pin *pins, size_t count, rx_error **error)
