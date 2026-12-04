@@ -1703,7 +1703,7 @@ XschemSnapshot xschem(std::vector<Record> records, const fs::path &folder)
     }
     return snapshot;
 }
-// Nets as label names and point sets; a made-up name (#net3, N$1) counts as none, since the
+// Nets as label names and point sets; a made-up name (#net3) counts as none, since the
 // editor keeps the made-up names it saved while the converter numbers them anew.
 using NetShape = std::multiset<std::pair<std::string, std::set<std::pair<int64_t, int64_t>>>>;
 NetShape shapeOf(const std::vector<room::Net> &nets)
@@ -1712,8 +1712,7 @@ NetShape shapeOf(const std::vector<room::Net> &nets)
     for (const auto &n : nets) {
         std::set<std::pair<int64_t, int64_t>> points;
         for (const auto &t : n.terms()) points.insert({t.position().x, t.position().y});
-        const bool madeUp = n.name().rfind('#', 0) == 0 || n.name().rfind("N$", 0) == 0;
-        result.insert({madeUp ? "" : n.name(), points});
+        result.insert({room::xschem::generatedNetName(n.name()) ? "" : n.name(), points});
     }
     return result;
 }
@@ -1868,9 +1867,12 @@ int main(int argc, char **argv)
         pinsOnWires(fs::path(argv[1]));
         pinNets(fs::path(argv[1]));
         pinOnCrossing(fs::path(argv[1]));
-        sharedNames(ROOM_SHARED_NAMES_SCH, fs::path(argv[1]));
+        const fs::path fixtures = ROOM_NATIVE_FIXTURES;
+        sharedNames(fixtures / "shared_names.sch", fs::path(argv[1]));
         std::vector<fs::path> inputs(argv + 2, argv + argc);
-        inputs.push_back(ROOM_SHARED_NAMES_SCH);
+        // Symbols with two pins of one name: Xschem joins wires through them (not pins touching).
+        for (const auto *name : {"shared_names.sch", "doublepin_unlabelled.sch", "doublepin_labelled.sch", "doublepin_touching.sch"})
+            inputs.push_back(fixtures / name);
         editorNetsAreConverterNets(inputs, fs::path(argv[1]));
         for (int resistors : {1000, 5000}) for (bool compact : {false, true}) largeDesign(fs::path(argv[1]), resistors, compact);
         return 0;

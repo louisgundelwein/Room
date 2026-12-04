@@ -8,7 +8,6 @@
 #include "coord_scale.h"
 #include "safe_save.h"
 #include "room_file_io.h"
-#include "net_name_propagation.h"
 #include "lib_index.h"
 #include <capnp/serialize.h>
 #include <capnp/dynamic.h>
@@ -758,13 +757,11 @@ std::set<Position> positions(const room::Net &net)
     return result;
 }
 
-// A name the converter or Xschem makes up for a net without a label.
-bool anonymous(const std::string &name) { return name.rfind("#net", 0) == 0 || room::isAnonymousNetLabel(name); }
 
 // What defines a net's connectivity as Xschem sees it: its points and its label name (made-up
 // names count as none, since Xschem renumbers them on every netlist run).
 using NetGroup = std::pair<std::set<Position>, std::string>;
-NetGroup netGroup(const room::Net &n) { return {positions(n), anonymous(n.name()) ? "" : n.name()}; }
+NetGroup netGroup(const room::Net &n) { return {positions(n), room::xschem::generatedNetName(n.name()) ? "" : n.name()}; }
 
 // An instance pin as Xschem's netlister sees it: where it connects (DBU), the instance it belongs
 // to (Xschem's order) and the net the netlister gives it (empty when it skips the pin).
@@ -828,13 +825,16 @@ std::string pointText(const Position &p, double dbu)
 }
 
 // Xschem's connectivity as nets: wires sharing an endpoint or ending on another wire (T junction)
-// are one group, named by a wire's lab (else N$k); `pins` on a wire join the group of the first such
-// wire (groups without a label or with a made-up #name last); named pins of two or more
-// instances meeting on no wire are a group of their own. Groups of one label name are one net
-// (netsByName). Refuses shorts Xschem also reports: a pin on a crossing of two labelled nets,
-// two names on pins touching without a wire.
+// are one group; `pins` on a wire join the group of the first such wire (groups without a label or
+// with a made-up #name last); named pins of two or more instances meeting on no wire are a group of
+// their own. Groups whose pins Xschem's netlister names alike are one group, as Xschem joins nets
+// through pins of one name on one instance (doublepin.sym, two GND pins). A group is named by a
+// wire's lab or its pins' name (else a made-up #netK); groups of one label name are one net
+// (netsByName). Refuses shorts Xschem also reports: a pin on a crossing of two labelled nets, two
+// label names on pins touching without a wire or on groups the netlister names alike.
 std::vector<room::Net> connectivity(const std::vector<WireRec> &wires, const std::vector<NetPin> &pins, double dbu)
 {
+    using room::xschem::generatedNetName;
     std::map<Position, Position> parent;
     std::function<Position(Position)> find = [&](Position p) {
         auto it = parent.try_emplace(p, p).first;
@@ -854,7 +854,7 @@ std::vector<room::Net> connectivity(const std::vector<WireRec> &wires, const std
     for (size_t i = 0; i < wires.size(); ++i) {
         const auto &w = wires[i];
         auto &rank = order.try_emplace(find({w.x1, w.y1}), true, i).first->second;
-        rank.first = rank.first && (w.label.empty() || room::xschem::generatedNetName(w.label));
+        rank.first = rank.first && (w.label.empty() || generatedNetName(w.label));
     }
     std::vector<Position> pinAt;
     for (const auto &pin : pins) pinAt.push_back({pin.at.x, pin.at.y});
@@ -866,7 +866,7 @@ std::vector<room::Net> connectivity(const std::vector<WireRec> &wires, const std
         if (pinNet[pin] && *pinNet[pin] != root) {
             const auto label = [&](const Position &r) { const auto l = rootLabels.find(r); return l == rootLabels.end() ? std::string() : l->second; };
             const std::string a = label(*pinNet[pin]), b = label(root);
-            if (!a.empty() && !b.empty() && a != b && !room::xschem::generatedNetName(a) && !room::xschem::generatedNetName(b))
+            if (!a.empty() && !b.empty() && a != b && !generatedNetName(a) && !generatedNetName(b))
                 throw std::runtime_error("A device pin at " + pointText(pinAt[pin], dbu) + " lies where wires of nets " + std::min(a, b) + " and " +
                                          std::max(a, b) + " cross: a short Xschem also reports; move the pin or a wire");
         }
@@ -883,35 +883,54 @@ std::vector<room::Net> connectivity(const std::vector<WireRec> &wires, const std
         it->second.instances.insert(pins[i].instance);
         it->second.names.insert(pins[i].net);
     }
-    // Each wire group and meeting is a part named by its label (else N$k); the shared rule joins
-    // parts of one label name, as the converter's netlist does.
-    std::map<Position, size_t> part;                            // wire group -> part, in order of first wire
-    std::vector<std::string> partName;
-    std::vector<room::xschem::NamedPoint> points;
-    int unnamed = 0;
-    auto named = [&](const Position &root) {
-        const auto [it, added] = part.try_emplace(root, partName.size());
-        if (added) {
-            const auto label = rootLabels.find(root);
-            partName.push_back(label != rootLabels.end() ? label->second : "N$" + std::to_string(++unnamed));
-        }
-        return it->second;
-    };
-    auto add = [&](const Position &p, size_t k) { points.push_back({room::Point{p.first, p.second}, partName[k], k}); };
-    for (const auto &w : wires) {
-        const auto k = named(find({w.x1, w.y1}));
-        add({w.x1, w.y1}, k); add({w.x2, w.y2}, k);
-    }
-    for (size_t i = 0; i < pins.size(); ++i) if (pinNet[i]) add(pinAt[i], named(*pinNet[i]));
+    meetingOrder.erase(std::remove_if(meetingOrder.begin(), meetingOrder.end(),
+                                      [&](const Position &point) { return meetings.at(point).instances.size() < 2; }),
+                       meetingOrder.end());
     for (const auto &point : meetingOrder) {
         const auto &m = meetings.at(point);
-        if (m.instances.size() < 2) continue;
         if (m.names.size() > 1)
             throw std::runtime_error("Device pins at " + pointText(point, dbu) + " touch without a wire but are on nets " + *m.names.begin() +
                                      " and " + *std::next(m.names.begin()) + ": a short Xschem also reports; move a pin or a label");
-        partName.push_back(*m.names.begin());
-        add(point, partName.size() - 1);
+        rootLabels[find(point)] = *m.names.begin();
     }
+    // Groups whose pins the netlister names alike are one. The joined group keeps a label name over
+    // a made-up one; two label names are a short.
+    std::map<std::string, Position> named;                      // pin net name -> a group with it
+    auto join = [&](const std::string &name, const Position &at) {
+        if (name.empty()) return;
+        const auto [first, added] = named.try_emplace(name, at);
+        const Position a = find(at), b = find(first->second);
+        if (added || a == b) return;
+        const auto la = rootLabels.find(a), lb = rootLabels.find(b);
+        if (la != rootLabels.end() && lb != rootLabels.end() && la->second != lb->second &&
+            !generatedNetName(la->second) && !generatedNetName(lb->second))
+            throw std::runtime_error("Xschem names pins at " + pointText(at, dbu) + " and " + pointText(first->second, dbu) + " " + name +
+                                     ", but their wires are labelled " + std::min(la->second, lb->second) + " and " +
+                                     std::max(la->second, lb->second) + ": a short Xschem also reports; rename a label");
+        if (la != rootLabels.end() && (lb == rootLabels.end() || generatedNetName(lb->second))) rootLabels[b] = la->second;
+        if (la != rootLabels.end()) rootLabels.erase(la);
+        parent[a] = b;
+    };
+    for (size_t i = 0; i < pins.size(); ++i) if (pinNet[i]) join(pins[i].net, *pinNet[i]);
+    for (const auto &point : meetingOrder) join(*meetings.at(point).names.begin(), point);
+    // Each group is a part named by its label (else a made-up #netK); the shared rule joins parts
+    // of one label name, as the converter's netlist does.
+    std::map<Position, size_t> part;                            // group -> part, in order of first point
+    std::vector<std::string> partName;
+    std::vector<room::xschem::NamedPoint> points;
+    int unnamed = 0;
+    auto add = [&](const Position &p, const Position &group) {
+        const Position root = find(group);
+        const auto [it, added] = part.try_emplace(root, partName.size());
+        if (added) {
+            const auto label = rootLabels.find(root);
+            partName.push_back(label != rootLabels.end() ? label->second : "#net" + std::to_string(++unnamed));
+        }
+        points.push_back({room::Point{p.first, p.second}, partName[it->second], it->second});
+    };
+    for (const auto &w : wires) { add({w.x1, w.y1}, {w.x1, w.y1}); add({w.x2, w.y2}, {w.x1, w.y1}); }
+    for (size_t i = 0; i < pins.size(); ++i) if (pinNet[i]) add(pinAt[i], *pinNet[i]);
+    for (const auto &point : meetingOrder) add(point, point);
     return room::xschem::netsByName(points);
 }
 
@@ -972,7 +991,7 @@ struct NetRebuild { std::vector<room::Net> nets; std::vector<Item> items; };
 // 4. Terms on no wire move with their net (a point in two nets refuses); a net nobody continues
 //    keeps only those. Unlabelled nets keep the old name unless a wire label or a label on pins
 //    touching without a wire carried it; a made-up name new to its net that another saved net has
-//    becomes a free N$k.
+//    becomes a free #netK.
 // 5. A net that continues an opened net keeps its position in the list; new nets go last.
 NetRebuild rebuildNets(const std::vector<room::Net> &opened, const WireEnds &oldWires, const WireNets &before, WireNets after,
                        std::vector<NetCandidate> earlier, const std::set<Position> &pins,
@@ -991,7 +1010,7 @@ NetRebuild rebuildNets(const std::vector<room::Net> &opened, const WireEnds &old
     for (size_t k = 0; k < before.nets.size(); ++k) for (const auto &t : before.nets[k].terms()) {
         onWire.insert(at(t));
         if (before.wires[k].empty()) pinsOnly.insert(at(t));
-        if (before.wires[k].empty() && !anonymous(before.nets[k].name())) pinLabels.insert({at(t), before.nets[k].name()});
+        if (before.wires[k].empty() && !room::xschem::generatedNetName(before.nets[k].name())) pinLabels.insert({at(t), before.nets[k].name()});
     }
     auto terminal = [&](const Position &p) { return pins.count(p) || !onWire.count(p); };
     auto rename = [](room::Net &net, const std::string &name) {
@@ -1091,12 +1110,12 @@ NetRebuild rebuildNets(const std::vector<room::Net> &opened, const WireEnds &old
         const bool named = c && (std::any_of(c->wires.begin(), c->wires.end(), [&](uint64_t id) {
             const auto l = labels.find(id); return l != labels.end() && l->second == c->net->name(); }) ||
             std::any_of(c->net->terms().begin(), c->net->terms().end(), [&](const room::Term &t) { return pinLabels.count({at(t), c->net->name()}) > 0; }));
-        if (c && anonymous(net.name()) && !named) rename(net, c->net->name());
+        if (c && room::xschem::generatedNetName(net.name()) && !named) rename(net, c->net->name());
         auto points = positions(net);
         for (const auto j : joined) for (const auto &t : earlier[j].offWire) if (points.insert(at(t)).second) {
             claim(t, k, net); net.terms().push_back(t);
         }
-        if (anonymous(net.name()) && !(c && net.name() == c->net->name())) madeUp.insert(out.nets.size());
+        if (room::xschem::generatedNetName(net.name()) && !(c && net.name() == c->net->name())) madeUp.insert(out.nets.size());
         add(net, Op::Update, c ? c->index : std::nullopt, c && !c->index);
     }
     for (size_t j = 0; j < earlier.size(); ++j) if (!continued[j] && earlier[j].index && !earlier[j].offWire.empty()) {
@@ -1105,13 +1124,13 @@ NetRebuild rebuildNets(const std::vector<room::Net> &opened, const WireEnds &old
         for (const auto &t : net.terms()) claim(t, after.nets.size(), net);
         add(net, Op::Update, earlier[j].index);
     }
-    // Names stay unique: a net whose new made-up name is taken gets the next free N$k.
+    // Names stay unique: a net whose new made-up name is taken gets the next free #netK.
     std::set<std::string> names;
     for (size_t k = 0; k < out.nets.size(); ++k) if (!madeUp.count(k)) names.insert(out.nets[k].name());
     size_t next = 0;
     for (const auto k : madeUp) if (!names.insert(out.nets[k].name()).second) {
         std::string name;
-        do name = "N$" + std::to_string(++next); while (names.count(name));
+        do name = "#net" + std::to_string(++next); while (names.count(name));
         names.insert(name); rename(out.nets[k], name);
     }
     // A net continuing an opened one takes its place; new nets follow in the order made.

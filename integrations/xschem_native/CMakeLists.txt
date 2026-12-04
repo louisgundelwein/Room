@@ -13,7 +13,7 @@ if(ROOM_BUILD_TESTS)
     add_executable(xschem_native_test tests/native.cpp)
     target_link_libraries(xschem_native_test PRIVATE room_xschem room_utils)
     target_compile_definitions(xschem_native_test PRIVATE
-        ROOM_SHARED_NAMES_SCH="${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/shared_names.sch")
+        ROOM_NATIVE_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures")
     add_test(NAME xschem_native COMMAND xschem_native_test
         ${CMAKE_CURRENT_BINARY_DIR}/test-output
         ${ROOM_ROOT}/examples/xschem_to_room/data/test.sch

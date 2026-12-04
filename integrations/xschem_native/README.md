@@ -55,15 +55,18 @@ otherwise the whole group moves to the end in staged order.
 
 Nets: when Xschem's wires or the instance pins lying on them changed, nets are rebuilt with the
 `xschem_to_room` rule: wires sharing an endpoint, or ending on another wire (T junction), form a
-group, named by a wire `lab`, else `N$k`; terms are the distinct wire endpoints. All groups of one
-label name are one net, as in Xschem (every `gnd.sym` of a sheet is one net `0`); groups with a
-made-up name (`#netN`, `N$k`) stay apart. Converter and editor share this rule (`netsByName`). One
-difference remains: the converter's netlist joins wires through an instance with two pins of one
-name (e.g. two `GND` pins), giving them one made-up net, where the editor keeps one per wire group. Xschem also stages
+group, named by a wire `lab`, else a made-up `#netK`; terms are the distinct wire endpoints. All
+groups of one label name are one net, as in Xschem (every `gnd.sym` of a sheet is one net `0`);
+groups with a made-up name stay apart. A made-up name starts with `#`, as Xschem's netlister makes
+them; any other name (also `N$1` or `net3`) is a label, as in Xschem. Converter and editor share
+this rule (`netsByName`, `generatedNetName`). Groups whose pins Xschem's netlister names alike are
+one net: Xschem joins wires through an instance with two pins of one name (e.g. `doublepin.sym`,
+two `GND` pins), but not pins that only touch them; two label names joined this way are a short and
+refused. Xschem also stages
 its instance pin points (`rx_append_pins`): a pin on a wire (also on its middle) is a term of that
 wire's net. A pin never joins wires: where wires cross, it goes to the net Xschem's netlister names
 first (a net with a label, else the one with the first wire) and the other wire stays apart, as in
-Xschem. A pin where wires of two different label names cross (not made-up `#net`/`N$` names) is a
+Xschem. A pin where wires of two different label names cross (not made-up `#` names) is a
 short between named nets: the save is refused, naming both nets and the point, file and edits kept.
 Which name Xschem gives the pin depends on label instance order, so ROOM does not guess. The
 `xschem_to_room` converter reads the symbols too and refuses such a file the same way.
@@ -72,7 +75,7 @@ Pins on no wire: Xschem connects pins of different instances on the same point (
 label on a device pin, two device pins touching). Each staged pin carries its instance and the net
 Xschem's netlister gave it; named pins of two or more instances on one point become a ROOM term
 there, named like Xschem names it: on the net of that label name, else a net of its own with its
-made-up `#netN` (a made-up name another saved net already has becomes a free `N$k`, e.g. `N$1`). A lone pin,
+made-up `#netN` (a made-up name another saved net already has becomes a free `#netK`). A lone pin,
 pins of one instance, or pins the netlister skipped make no net. A label
 on a pin that also has wires adds nothing: the wire net already has that point. Two names on such a
 point (e.g. `gnd.sym` and `vdd.sym` on one pin) are a short Xschem also reports: refused with both
@@ -125,7 +128,7 @@ generator, a label naming its net with `expr(...)`, a bus tap. Assumptions: SPIC
   before the converter read symbols) gets them on a save that touches that net; other saves leave
   the net as it is.
   An unlabelled rebuilt net keeps the name of the net it continues unless a wire carried that
-  name. A made-up name new to its net that another saved net has becomes a free `N$k`. A point
+  name. A made-up name new to its net that another saved net has becomes a free `#netK`. A point
   that would end up in two nets refuses.
 
 Unchanged wires and pins on wires leave nets untouched.

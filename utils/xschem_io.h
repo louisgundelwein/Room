@@ -61,8 +61,10 @@ struct XschemNets {
     std::vector<std::string> wires; // per N record: its net; empty when the netlister skips it (spice_ignore)
     std::vector<Pin> pins;          // instance pins that touch a wire or another instance's pin
 };
-// Whether a net name is one the netlister made up ("#net3") rather than a label: only those may
-// meet a labelled net at a pin without a short.
+// Whether a net name is made up ("#net3", as Xschem's netlister and the native editor name nets
+// without a label) rather than a label name: only made-up names may meet a labelled net at a pin
+// without a short, and they join only connected points. Xschem's rule: any other name, also N$1
+// or net3, is a label.
 bool generatedNetName(const std::string &name);
 
 XschemNets schematicNets(const std::vector<std::string> &records, XschemSymbols &symbols, double dbuPerEditorUnit);
@@ -75,7 +77,7 @@ struct NamedPoint {
     std::size_t part = 0;
 };
 // The nets of named points, as Xschem's netlister joins them: all points of one label name are one
-// net (also on wires that do not touch); a made-up name (#net3, N$1) joins only points of one part.
+// net (also on wires that do not touch); a made-up name (generatedNetName) joins only points of one part.
 // Nets in order of their first point, each point once per net, terms named like their net.
 std::vector<Net> netsByName(const std::vector<NamedPoint> &points);
 

@@ -3157,8 +3157,7 @@ std::vector<Net> netsByName(const std::vector<NamedPoint> &points)
     std::map<std::pair<std::string, std::size_t>, std::size_t> index;
     std::vector<std::set<std::pair<std::int64_t, std::int64_t>>> seen;
     for (const NamedPoint &p : points) {
-        const bool madeUp = generatedNetName(p.net) || p.net.rfind("N$", 0) == 0;
-        auto [it, added] = index.try_emplace({p.net, madeUp ? p.part : 0}, nets.size());
+        auto [it, added] = index.try_emplace({p.net, generatedNetName(p.net) ? p.part : 0}, nets.size());
         if (added) {
             nets.emplace_back(p.net);
             seen.emplace_back();
