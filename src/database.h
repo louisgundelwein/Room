@@ -2,7 +2,9 @@
 
 #include "file_summary.h"
 #include "lib.h"
+#include "safe_save.h"
 
+#include <optional>
 #include <string>
 
 namespace room {
@@ -49,11 +51,27 @@ public:
     const FileSummary &                                 fileSummary() const { return m_fileSummary; }
     void                                                setFileSummary(FileSummary summary);
 
+    /*! Write through safeSave(). Saving back to the file this Database was loaded from or last
+     *  saved to is refused with "Save conflict" if that file was changed or removed since. A save
+     *  that throws SavedWithError still counts as saved; if the revision is unknown, the next save
+     *  is not checked. */
     void                                                saveToFile(const std::string &path, ViewType fileView, SaveOptions options = {});
     static Database                                     loadFromFile(const std::string &path);
 
+    /*! All bytes of `path`; like loadFromFile(), records that file's revision for the conflict check. */
+    std::vector<std::uint8_t>                           readTrackedFile(const std::string &path);
+    /*! Replace `path` through safeSave() with what `write` writes, with saveToFile()'s conflict check. */
+    void                                                saveTrackedFile(const std::string &path,
+                                                                        const std::function<void(kj::OutputStream &)> &write);
+
 private:
     void                                                recomputeFileSummary(ViewType fileView);
+
+    /*! The file this Database was loaded from or last saved to, and its revision then. */
+    struct Origin {
+        std::string  file; ///< Absolute UTF-8 path from savedFile().
+        FileRevision revision;
+    };
 
     std::string                                         m_version = "1.0";
     std::string                                         m_generator;
@@ -61,6 +79,7 @@ private:
     ViewType                                            m_fileView = ViewType::Layout;
     FileSummary                                         m_fileSummary;
     Lib                                                 m_lib{"default"};
+    std::optional<Origin>                               m_origin;
 };
 
 } // namespace room

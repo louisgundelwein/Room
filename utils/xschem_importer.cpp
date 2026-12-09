@@ -8,10 +8,25 @@
 #include "cell.h"
 #include "lib.h"
 #include "coord_scale.h"
+#include "safe_save.h"
 #include "xschem_format.h"
 #include "xschem_io.h"
+#include "xschem_symbols.h"
 
 #include <cctype>
+#include <stdexcept>
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#include <windows.h>
+#else
+#include <climits>
+#include <unistd.h>
+#endif
 
 namespace room {
 namespace {
@@ -123,7 +138,46 @@ Database XschemImporter::importTextInto(Database db, const std::vector<std::stri
     content.setDbuPerEditorUnit(kXschemDbuPerEditorUnit);
     content.clearOpaquePayload();
 
-    xschem::importRecords(records, cell, content, m_warnings);
+    const bool readSymbols = m_options.libraryPath && viewType == ViewType::Schematic;
+    try {
+        std::optional<xschem::XschemNets> nets;
+        if (readSymbols) {
+            std::string folder;
+            if (sourcePath.empty()) {
+#ifdef _WIN32
+                wchar_t wide[MAX_PATH];
+                const DWORD n = GetCurrentDirectoryW(MAX_PATH, wide);
+                if (!n || n >= MAX_PATH) throw std::runtime_error("Get current directory failed");
+                const int needed = WideCharToMultiByte(CP_UTF8, 0, wide, -1, nullptr, 0, nullptr, nullptr);
+                folder.assign(static_cast<std::size_t>(needed > 0 ? needed - 1 : 0), '\0');
+                WideCharToMultiByte(CP_UTF8, 0, wide, -1, folder.data(), needed, nullptr, nullptr);
+#else
+                char buffer[PATH_MAX];
+                if (!getcwd(buffer, sizeof buffer)) throw std::runtime_error("Get current directory failed");
+                folder = buffer;
+#endif
+            } else {
+                folder = savedFileParent(savedFile(sourcePath));
+            }
+            xschem::XschemSymbols symbols(*m_options.libraryPath, folder);
+            nets = xschem::schematicNets(records, symbols, content.dbuPerEditorUnit());
+        }
+        xschem::importRecords(records, cell, content, m_warnings, nets ? &*nets : nullptr);
+    } catch (const std::exception &error) {
+        m_errors.push_back(error.what());
+        return db;
+    }
+    // Compact geometry can reorder paths. Wire order decides the netlister's #netN numbers, so the
+    // exporter writes wires back in source order.
+    if (readSymbols) {
+        std::size_t wireIndex = 0;
+        for (Shape &shape : content.block().shapes()) {
+            const Shape::PathData *wire = shape.path();
+            if (wire && content.layers().at(wire->layerId).purpose == LayerPurpose::Wire) {
+                shape.properties().push_back({xschem::kPropWireIndex, std::to_string(wireIndex++)});
+            }
+        }
+    }
     if (!sourcePath.empty()) {
         content.properties().push_back({xschem::kPropSourcePath, sourcePath});
     }
